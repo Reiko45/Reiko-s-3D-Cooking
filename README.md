@@ -54,9 +54,10 @@ Burgers and sandwiches with ground meat are put together by hand:
 
 ### 3D food
 
-These HarvestCraft foods have a 3D model in place of their flat picture: pies, toasts, yogurts, juices, smoothies,
-jellies, jelly sandwiches, sodas, muffins, donuts, and the burgers above. The rest still look the way HarvestCraft
-draws them.
+Most HarvestCraft foods have a 3D model in place of their flat picture: pies, toasts, yogurts, drinks, jellies, muffins,
+donuts, soups, curries, rice dishes, salads, chips, cakes, breads, cookies, chocolate, ice cream, popsicles, pancakes,
+waffles, pizzas, sauces, nut butters, pickles, and the burgers above. The rest still look the way HarvestCraft draws
+them.
 
 ### For data packs
 
