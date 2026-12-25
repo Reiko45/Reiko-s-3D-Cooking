@@ -6,6 +6,7 @@ import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.prep.PreppedFood;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
@@ -42,6 +43,9 @@ public final class CookingClient {
                 })));
         modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ModRegistries.RECIPE_CARD.get(),
                 ReikosCooking.id("written"), (stack, level, entity, seed) -> RecipeCardItem.isBlank(stack) ? 0.0F : 1.0F)));
+        // For the models of whatever is dough: which Dough.Look it has, in tenths.
+        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.registerGeneric(ReikosCooking.id("dough"),
+                (stack, level, entity, seed) -> Dough.look(stack).ordinal() / 10.0F)));
         RecipeCardItem.askForName = RecipeCardScreen::open;
         NeoForge.EVENT_BUS.addListener(CookingClient::addToolHints);
         NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent event) -> {
@@ -61,6 +65,9 @@ public final class CookingClient {
 
     private static void addToolHints(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (Dough.isByHand() && Dough.is(stack)) {
+            event.getToolTip().add(Dough.use(stack).copy().withStyle(ChatFormatting.GRAY));
+        }
         if (!ToolPlacing.isPlaceable(stack)) {
             return;
         }

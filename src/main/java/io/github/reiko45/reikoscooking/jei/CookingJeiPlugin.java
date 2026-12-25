@@ -3,16 +3,19 @@ package io.github.reiko45.reikoscooking.jei;
 import io.github.reiko45.reikoscooking.ReikosCooking;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.network.SavedDishPayload;
 import io.github.reiko45.reikoscooking.prep.FoodPrep;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.registry.ModTags;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -83,23 +86,29 @@ public final class CookingJeiPlugin implements IModPlugin {
         saved.clear();
     }
 
-    /** Players' dishes are only the same if the same is in them, and prepped food if it's of the same food. */
+    /** Players' dishes are only the same if the same is in them, prepped food if it's of the same food, and dough if it's as far along. */
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         ModRegistries.CUSTOM_DISHES.values().forEach(dish -> registration.registerSubtypeInterpreter(dish.get(), by(ModRegistries.CUSTOM_DISH.get())));
         registration.registerSubtypeInterpreter(ModRegistries.PREPPED_FOOD.get(), by(ModRegistries.PREPPED.get()));
+        doughs().forEach(dough -> registration.registerSubtypeInterpreter(dough.getItem(),
+                by(stack -> Dough.look(stack) == Dough.Look.ROUGH ? null : Dough.look(stack))));
     }
 
     private static ISubtypeInterpreter<ItemStack> by(DataComponentType<?> component) {
+        return by(stack -> stack.get(component));
+    }
+
+    private static ISubtypeInterpreter<ItemStack> by(Function<ItemStack, @Nullable Object> difference) {
         return new ISubtypeInterpreter<>() {
             @Override
             public @Nullable Object getSubtypeData(ItemStack stack, UidContext context) {
-                return stack.get(component);
+                return difference.apply(stack);
             }
 
             @Override
             public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-                return String.valueOf(stack.get(component));
+                return String.valueOf(difference.apply(stack));
             }
         };
     }
@@ -126,6 +135,7 @@ public final class CookingJeiPlugin implements IModPlugin {
         add(recipes.getAllRecipesFor(ModRegistries.STACKING.get()), CookingTool.CUTTING_BOARD, pages);
         add(recipes.getAllRecipesFor(ModRegistries.FRYING.get()), CookingTool.SKILLET, pages);
         preppable().forEach(food -> pages.get(CookingTool.CUTTING_BOARD).addAll(CookingPage.ofPrepping(food)));
+        doughs().forEach(dough -> CookingPage.ofDough(dough).forEach((page, tool) -> pages.get(tool).add(page)));
         recipes.getAllRecipesFor(ModRegistries.DISH.get()).forEach(dish -> pages.get(dish.value().tool()).add(savedPage(dish.id(), dish.value())));
         TYPES.forEach((tool, type) -> registration.addRecipes(type, pages.get(tool)));
     }
@@ -135,10 +145,16 @@ public final class CookingJeiPlugin implements IModPlugin {
         return BuiltInRegistries.ITEM.getDataMap(FoodPrep.DATA_MAP).keySet().stream().map(BuiltInRegistries.ITEM::getOrThrow).map(ItemStack::new);
     }
 
-    /** Lists prepped food too, which isn't in the creative inventory. */
+    /** Every dough that's made by hand. */
+    private static Stream<ItemStack> doughs() {
+        return Dough.isByHand() ? Arrays.stream(Ingredient.of(ModTags.DOUGHS).getItems()).filter(Dough::is) : Stream.empty();
+    }
+
+    /** Lists prepped food too, which isn't in the creative inventory, and dough at every stage. */
     @Override
     public void registerExtraIngredients(IExtraIngredientRegistration registration) {
         registration.addExtraItemStacks(preppable().flatMap(food -> CookingPage.ofPrepping(food).stream()).map(CookingPage::result).toList());
+        registration.addExtraItemStacks(doughs().flatMap(dough -> CookingPage.ofDough(dough).keySet().stream()).map(CookingPage::result).toList());
     }
 
     private static <T extends Recipe<?>> void add(List<RecipeHolder<T>> recipes, CookingTool tool, Map<CookingTool, List<CookingPage>> pages) {
@@ -156,6 +172,8 @@ public final class CookingJeiPlugin implements IModPlugin {
             if (tool == CookingTool.CUTTING_BOARD) {
                 registration.addRecipeCatalysts(type, Ingredient.of(ModTags.KNIVES).getItems());
                 registration.addRecipeCatalysts(type, Ingredient.of(ModTags.PEELERS).getItems());
+            } else if (tool == CookingTool.ROLLER && Dough.isByHand()) {
+                registration.addRecipeCatalysts(type, Ingredient.of(ModTags.KNIVES).getItems());
             } else if (tool.isHeated()) {
                 registration.addRecipeCatalysts(type, ModRegistries.KITCHEN_STOVE_ITEM);
             }

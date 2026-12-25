@@ -2,6 +2,7 @@ package io.github.reiko45.reikoscooking.cooking;
 
 import io.github.reiko45.reikoscooking.custom.CustomCooking;
 import io.github.reiko45.reikoscooking.custom.DishKind;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.ArrayList;
@@ -180,7 +181,7 @@ public abstract class VesselBlockEntity extends PlacedToolBlockEntity {
 
     /** Why {@code stack} can't go in yet, though it {@link #suits}. Empty if it can. */
     public Optional<Component> refusal(ItemStack stack) {
-        return unprepped(stack).map(Prepping::instructions);
+        return unprepped(stack).map(Prepping::instructions).or(() -> Dough.refusal(kind(), stack));
     }
 
     /** The ingredients with {@code stack} as another one. */

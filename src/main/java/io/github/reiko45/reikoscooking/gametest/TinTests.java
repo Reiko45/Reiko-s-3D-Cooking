@@ -4,6 +4,7 @@ import static io.github.reiko45.reikoscooking.gametest.Kitchen.BASE;
 import static io.github.reiko45.reikoscooking.gametest.Kitchen.TOP;
 import static io.github.reiko45.reikoscooking.gametest.Kitchen.assertHas;
 import static io.github.reiko45.reikoscooking.gametest.Kitchen.click;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.doughFor;
 import static io.github.reiko45.reikoscooking.gametest.Kitchen.foodCore;
 import static io.github.reiko45.reikoscooking.gametest.Kitchen.onCounter;
 
@@ -44,10 +45,6 @@ public final class TinTests {
     private static final ItemStack NOTHING = ItemStack.EMPTY;
 
     private TinTests() {
-    }
-
-    private static ItemStack dough() {
-        return new ItemStack(foodCore("doughitem"));
     }
 
     private static ItemStack prepped(Item item) {
@@ -91,13 +88,13 @@ public final class TinTests {
         BakewareBlockEntity pan = helper.getBlockEntity(TOP);
         click(helper, player, TOP, new ItemStack(Items.SUGAR));
         helper.assertTrue(pan.items().isEmpty(), "the dough should go in first");
-        click(helper, player, TOP, dough());
+        click(helper, player, TOP, doughFor(CookingTool.PIE_DISH));
         click(helper, player, TOP, new ItemStack(Items.SUGAR));
         helper.assertValueEqual(pan.items().size(), 1, "things in the dish before the dough is pressed out");
         clicks(helper, player, 2, 3);
         helper.runAtTickTime(20, () -> {
             helper.assertFalse(pan.needsLining(), "the dough should have been pressed out");
-            click(helper, player, TOP, dough());
+            click(helper, player, TOP, doughFor(CookingTool.PIE_DISH));
             click(helper, player, TOP, new ItemStack(Items.SUGAR));
             click(helper, player, TOP, new ItemStack(Items.APPLE));
             helper.assertValueEqual(pan.items().size(), 2, "things in the dish: no more dough, and no whole apple");
@@ -135,7 +132,7 @@ public final class TinTests {
     public static void takingThingsOutStartsOver(GameTestHelper helper) {
         BakewareBlockEntity pan = onCounter(helper, ModRegistries.PIE_DISH.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        click(helper, player, TOP, dough());
+        click(helper, player, TOP, doughFor(CookingTool.PIE_DISH));
         clicks(helper, player, 2, 3);
         helper.runAtTickTime(20, () -> {
             click(helper, player, TOP, new ItemStack(Items.SUGAR));
@@ -159,7 +156,7 @@ public final class TinTests {
     public static void aShapedLoafStaysShaped(GameTestHelper helper) {
         BakewareBlockEntity pan = onCounter(helper, ModRegistries.LOAF_TIN.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        click(helper, player, TOP, dough());
+        click(helper, player, TOP, doughFor(CookingTool.LOAF_TIN));
         helper.assertTrue(pan.needsTopping(), "the loaf should have to be shaped");
         clicks(helper, player, 2, 3);
         helper.runAtTickTime(40, () -> {
@@ -178,7 +175,7 @@ public final class TinTests {
     public static void theWrongTinNamesTheRightOne(GameTestHelper helper) {
         BakewareBlockEntity pan = onCounter(helper, ModRegistries.BAKEWARE.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        List.of(dough(), new ItemStack(Items.SUGAR), prepped(Items.APPLE)).forEach(stack -> click(helper, player, TOP, stack));
+        List.of(doughFor(CookingTool.BAKEWARE), new ItemStack(Items.SUGAR), prepped(Items.APPLE)).forEach(stack -> click(helper, player, TOP, stack));
         helper.assertValueEqual(pan.hint().getString(), "That makes Apple Pie, but in a Pie Dish", "hint");
         helper.succeed();
     }
@@ -186,12 +183,12 @@ public final class TinTests {
     /** What players make up themselves depends on the tin, and some of it needs dough, batter or flour. */
     @GameTest(template = "empty")
     public static void ownBakes(GameTestHelper helper) {
-        assertBakes(helper, CookingTool.PIE_DISH, "Potato and Apple Pie", dough(), prepped(Items.APPLE), prepped(Items.POTATO));
+        assertBakes(helper, CookingTool.PIE_DISH, "Potato and Apple Pie", doughFor(CookingTool.PIE_DISH), prepped(Items.APPLE), prepped(Items.POTATO));
         assertBakes(helper, CookingTool.CAKE_TIN, "Apple Cake", new ItemStack(foodCore("batteritem")), prepped(Items.APPLE), new ItemStack(Items.EGG));
         assertBakes(helper, CookingTool.CAKE_TIN, "nothing", prepped(Items.APPLE));
         assertBakes(helper, CookingTool.BAKING_SHEET, "Roasted Potato", prepped(Items.POTATO), prepped(Items.POTATO));
-        assertBakes(helper, CookingTool.BAKING_SHEET, "Apple Cookie", dough(), prepped(Items.APPLE));
-        assertBakes(helper, CookingTool.PIZZA_PAN, "Beef Pizza", dough(), prepped(Items.BEEF));
+        assertBakes(helper, CookingTool.BAKING_SHEET, "Apple Cookie", doughFor(CookingTool.PIE_DISH), prepped(Items.APPLE));
+        assertBakes(helper, CookingTool.PIZZA_PAN, "Beef Pizza", doughFor(CookingTool.PIE_DISH), prepped(Items.BEEF));
         assertBakes(helper, CookingTool.PIZZA_PAN, "nothing", prepped(Items.BEEF));
         helper.succeed();
     }

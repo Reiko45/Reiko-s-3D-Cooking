@@ -6,6 +6,7 @@ import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.HandCooking;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.custom.DishCommand;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.network.CookingNetwork;
 import io.github.reiko45.reikoscooking.prep.FoodPrep;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
@@ -40,6 +41,7 @@ public final class ReikosCooking {
         NeoForge.EVENT_BUS.addListener(HandCooking::onServerStarted);
         NeoForge.EVENT_BUS.addListener(DishCommand::register);
         NeoForge.EVENT_BUS.addListener(ToolPlacing::onUseItemOnBlock);
+        NeoForge.EVENT_BUS.addListener(Dough::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> DishBook.reopen());
     }
 

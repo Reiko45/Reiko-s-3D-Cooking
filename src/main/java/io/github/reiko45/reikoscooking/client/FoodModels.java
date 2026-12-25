@@ -48,6 +48,15 @@ public final class FoodModels {
     public static final ModelResourceLocation WHISK = model("utensil/whisk");
     public static final ModelResourceLocation PESTLE = model("utensil/pestle");
     public static final ModelResourceLocation ROLLING_PIN = model("utensil/rolling_pin");
+    // Dough that's made by hand, as it lies on a mat or in a bowl. All of these are grey.
+    static final ModelResourceLocation DOUGH_ROUGH = model("food/dough_rough");
+    static final ModelResourceLocation DOUGH_BALL = model("food/dough_ball");
+    /** Dough that rises in a bowl, as wide as the bowl. */
+    static final ModelResourceLocation DOUGH_DOME = model("food/dough_dome");
+    static final ModelResourceLocation DOUGH_SHEET = model("food/dough_sheet");
+    /** A sheet of dough after each of the strokes that cut strips off it, but for the last one. */
+    static final List<ModelResourceLocation> DOUGH_CUT = models("food/dough_cut_", 2);
+
     // Food in a tin, each where it is in the tin. All of these are grey.
     /** Dough as it's pressed out in a pie dish: before the first stroke, and after each one. */
     static final List<ModelResourceLocation> PIE_DOUGH = models("food/pie_dough_", 4);

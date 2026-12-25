@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.VesselBlock;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +12,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -20,6 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -63,6 +69,48 @@ public class HandToolBlock extends VesselBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() ? createTickerHelper(type, ModRegistries.HAND_TOOL_BLOCK_ENTITY.get(), HandToolBlockEntity::clientTick) : null;
+    }
+
+    /** What an empty hand does to dough that's being made by hand. */
+    protected void workDough(HandToolBlockEntity tool, ServerLevel level, BlockPos pos, Player player) {
+    }
+
+    /** Takes all the dough out as it is now. */
+    protected static void takeDough(HandToolBlockEntity tool, ServerLevel level, BlockPos pos, Player player) {
+        takeAll(tool, level, pos, player);
+        tool.pause();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        return !stack.isEmpty() && !level.isClientSide() && level.getBlockEntity(pos) instanceof HandToolBlockEntity tool && tool.ignoresClick()
+                ? ItemInteractionResult.CONSUME : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level instanceof ServerLevel serverLevel) || !(level.getBlockEntity(pos) instanceof HandToolBlockEntity tool)) {
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        if (tool.ignoresClick()) {
+            return InteractionResult.CONSUME;
+        }
+        if (tool.holdsDough()) {
+            if (player.isSecondaryUseActive()) {
+                takeDough(tool, serverLevel, pos, player);
+            } else {
+                workDough(tool, serverLevel, pos, player);
+            }
+            return InteractionResult.CONSUME;
+        }
+        // Dough can go straight back in, and shouldn't by itself.
+        boolean dough = Dough.isByHand() && Dough.is(tool.dish());
+        InteractionResult result = super.useWithoutItem(state, level, pos, player, hit);
+        if (dough || Dough.isByHand() && Dough.is(tool.dish())) {
+            tool.pause();
+        }
+        return result;
     }
 
     @Override

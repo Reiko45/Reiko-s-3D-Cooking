@@ -138,17 +138,6 @@ public final class KitchenTests {
         });
     }
 
-    @GameTest(template = "empty")
-    public static void theRollingPinRolls(GameTestHelper helper) {
-        HandToolBlockEntity pin = onCounter(helper, ModRegistries.ROLLER.get());
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        click(helper, player, TOP, new ItemStack(foodCore("doughitem")));
-        work(helper, player, pin, () -> {
-            assertHas(helper, player, foodCore("pastaitem"));
-            helper.succeed();
-        });
-    }
-
     /** Chopping takes a knife and every ingredient. */
     @GameTest(template = "empty")
     public static void theBoardChops(GameTestHelper helper) {

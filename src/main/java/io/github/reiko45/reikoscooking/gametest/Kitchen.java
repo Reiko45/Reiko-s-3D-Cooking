@@ -1,5 +1,7 @@
 package io.github.reiko45.reikoscooking.gametest;
 
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.stove.StoveBlock;
 import io.github.reiko45.reikoscooking.stove.StoveBlockEntity;
@@ -63,6 +65,11 @@ final class Kitchen {
 
     static void assertHas(GameTestHelper helper, Player player, Item item) {
         helper.assertTrue(player.getInventory().contains(new ItemStack(item)), "the player should have " + item);
+    }
+
+    /** Dough as it goes in {@code tool}. */
+    static ItemStack doughFor(CookingTool tool) {
+        return Dough.readyFor(tool, new ItemStack(foodCore("doughitem")));
     }
 
     static Item foodCore(String path) {

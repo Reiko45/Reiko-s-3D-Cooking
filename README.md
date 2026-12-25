@@ -55,6 +55,26 @@ itself stays whole. The other tools, and burgers, take food either way.
 
 To cook whole food again, set `requirePrep = false` in `config/reikoscooking-common.toml` or in the mod's Config screen.
 
+### Making dough
+
+Dough is made by hand, and what it's for decides what you do with it.
+
+1. **Mix** flour, water and salt in the Mixing Bowl. That makes rough dough.
+2. **Knead** it: lay it on the Rolling Pin's mat and right-click with an empty hand until it's smooth. Up to eight go at once.
+3. Then do one of these:
+   - **Roll it out** for pies, tarts, pizzas, cookies and pastries: go on clicking on the mat.
+   - **Let it rise** for bread and buns: sneak and right-click to take it off the mat, and leave it in an empty Mixing Bowl. It
+     takes two minutes, or one next to a lit stove, furnace or campfire. A Proofing Basket from Reiko's Farming works too.
+   - **Use it as it is** in a pot, a skillet or a Baking Dish.
+
+Rolled out dough can also be cut with a knife on the mat, which makes pasta. If you change your mind, lay it on the mat
+again to gather it up into a ball.
+
+Dough that's left for more than about six minutes after it has risen sags. Knead it and let it rise again. The dough's tooltip says
+what it's ready for.
+
+To use dough as soon as it's mixed, set `doughByHand = false` in `config/reikoscooking-common.toml` or in the mod's Config screen.
+
 ### Baking
 
 Everything is baked in what it would be baked in at home, and shaped by hand first. Each step is a few right-clicks with
@@ -62,11 +82,11 @@ an empty hand.
 
 | Tin | For | By hand |
 |---|---|---|
-| Pie Dish | Pies and tarts | Put dough in first and press it out. Add the filling, then lay the lattice on top |
-| Pizza Pan | Pizzas | Put dough on first and stretch it out. Then add the toppings |
+| Pie Dish | Pies and tarts | Put rolled out dough in first and press it down. Add the filling, then lay the lattice on top |
+| Pizza Pan | Pizzas | Put rolled out dough on first and stretch it. Then add the toppings |
 | Cake Tin | Cakes and cheesecakes | Put everything in, then smooth it out |
 | Muffin Tin | Muffins, cupcakes and small tarts | Put everything in, then spoon it into the six cups |
-| Loaf Tin | Bread, meatloaf and loaf cakes | Put everything in, then shape the loaf |
+| Loaf Tin | Bread, meatloaf and loaf cakes | Put everything in, with dough that has risen, then shape the loaf |
 | Baking Sheet | Cookies, buns, pastries, chips and roasted vegetables | Put everything on, then lay it out |
 | Baking Dish | Casseroles, lasagna, cobblers and roasts | Nothing: it's ready as soon as everything is in |
 

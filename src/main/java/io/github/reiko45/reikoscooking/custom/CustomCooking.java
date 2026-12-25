@@ -3,6 +3,7 @@ package io.github.reiko45.reikoscooking.custom;
 import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.registry.ModTags;
@@ -60,7 +61,7 @@ public final class CustomCooking {
 
     /** The dish that a player makes of {@code ingredients}, or nothing if some of them can't be cooked with. */
     public static Optional<DishRecipe> recipe(Level level, DishKind kind, List<ItemStack> ingredients) {
-        List<ItemStack> items = Prepping.foods(ingredients);
+        List<ItemStack> items = Prepping.foods(ingredients).stream().map(Dough::plain).toList();
         if (!Config.CUSTOM_DISHES.get() || items.isEmpty() || !items.stream().allMatch(stack -> isIngredient(level, stack))
                 || kind.needsFlour() && items.stream().noneMatch(stack -> stack.is(ModTags.FLOURS))) {
             return Optional.empty();

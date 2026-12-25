@@ -17,6 +17,11 @@ public final class Config {
                     "When false, those take whole food too.")
             .define("requirePrep", true);
 
+    public static final ModConfigSpec.BooleanValue DOUGH_BY_HAND = BUILDER
+            .comment("Dough has to be kneaded, and then rolled out or left to rise, before it's baked.",
+                    "When false, dough is ready as soon as it's mixed, and a rolling pin makes pasta of it right away.")
+            .define("doughByHand", true);
+
     public static final ModConfigSpec.BooleanValue CUSTOM_DISHES = BUILDER
             .comment("Let players cook any mix of food into a dish of their own, and save it with a recipe card.",
                     "When false, cooking tools only take what some recipe asks for.")

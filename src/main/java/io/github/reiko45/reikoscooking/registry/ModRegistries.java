@@ -18,6 +18,9 @@ import io.github.reiko45.reikoscooking.custom.CustomDish;
 import io.github.reiko45.reikoscooking.custom.CustomDishItem;
 import io.github.reiko45.reikoscooking.custom.DishKind;
 import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
+import io.github.reiko45.reikoscooking.dough.DoughStage;
+import io.github.reiko45.reikoscooking.dough.MixingBowlBlock;
+import io.github.reiko45.reikoscooking.dough.RollingPinBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
 import io.github.reiko45.reikoscooking.prep.PreppedFood;
@@ -32,6 +35,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +50,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -85,14 +90,12 @@ public final class ModRegistries {
     public static final DeferredBlock<BakewareBlock> LOAF_TIN = tin(CookingTool.LOAF_TIN, MapColor.COLOR_GRAY, SoundType.LANTERN);
     public static final DeferredBlock<BakewareBlock> BAKING_SHEET = tin(CookingTool.BAKING_SHEET, MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<BakewareBlock> PIZZA_PAN = tin(CookingTool.PIZZA_PAN, MapColor.METAL, SoundType.LANTERN);
-    public static final DeferredBlock<HandToolBlock> MIXING_BOWL = tool(CookingTool.MIXING_BOWL,
-            properties -> new HandToolBlock(CookingTool.MIXING_BOWL, properties), MapColor.METAL, SoundType.LANTERN);
+    public static final DeferredBlock<MixingBowlBlock> MIXING_BOWL = tool(CookingTool.MIXING_BOWL, MixingBowlBlock::new, MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<HandToolBlock> JUICER = tool(CookingTool.JUICER,
             properties -> new HandToolBlock(CookingTool.JUICER, properties), MapColor.NONE, SoundType.GLASS);
     public static final DeferredBlock<HandToolBlock> GRINDER = tool(CookingTool.GRINDER,
             properties -> new HandToolBlock(CookingTool.GRINDER, properties), MapColor.STONE, SoundType.STONE);
-    public static final DeferredBlock<HandToolBlock> ROLLER = tool(CookingTool.ROLLER,
-            properties -> new HandToolBlock(CookingTool.ROLLER, properties), MapColor.WOOL, SoundType.WOOL);
+    public static final DeferredBlock<RollingPinBlock> ROLLER = tool(CookingTool.ROLLER, RollingPinBlock::new, MapColor.WOOL, SoundType.WOOL);
     public static final DeferredBlock<StoveBlock> KITCHEN_STOVE = BLOCKS.registerBlock("kitchen_stove", StoveBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .noOcclusion().lightLevel(state -> state.getValue(StoveBlock.LIT) ? 9 : 0));
@@ -107,7 +110,7 @@ public final class ModRegistries {
             () -> BlockEntityType.Builder.of(BakewareBlockEntity::new, BAKEWARE.get(), PIE_DISH.get(), CAKE_TIN.get(), MUFFIN_TIN.get(),
                     LOAF_TIN.get(), BAKING_SHEET.get(), PIZZA_PAN.get()).build(null));
     public static final Supplier<BlockEntityType<HandToolBlockEntity>> HAND_TOOL_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_tool",
-            () -> BlockEntityType.Builder.of(HandToolBlockEntity::new, MIXING_BOWL.get(), JUICER.get(), GRINDER.get(), ROLLER.get()).build(null));
+            () -> BlockEntityType.Builder.of(ModRegistries::handTool, MIXING_BOWL.get(), JUICER.get(), GRINDER.get(), ROLLER.get()).build(null));
     public static final Supplier<BlockEntityType<StoveBlockEntity>> STOVE_BLOCK_ENTITY = BLOCK_ENTITIES.register("kitchen_stove",
             () -> BlockEntityType.Builder.of(StoveBlockEntity::new, KITCHEN_STOVE.get()).build(null));
 
@@ -161,6 +164,10 @@ public final class ModRegistries {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomDish>> CUSTOM_DISH = COMPONENTS.registerComponentType(
             "custom_dish", builder -> builder.persistent(CustomDish.CODEC).networkSynchronized(CustomDish.STREAM_CODEC).cacheEncoding());
 
+    /** What has been done to dough by hand. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DoughStage>> DOUGH = COMPONENTS.registerComponentType(
+            "dough", builder -> builder.persistent(DoughStage.CODEC).networkSynchronized(DoughStage.STREAM_CODEC));
+
     /** What's in a baking dish that's being carried. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanContents>> PAN_CONTENTS = COMPONENTS.registerComponentType(
             "pan_contents", builder -> builder.persistent(PanContents.CODEC).networkSynchronized(PanContents.STREAM_CODEC));
@@ -199,6 +206,11 @@ public final class ModRegistries {
         RECIPE_TYPES.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         TABS.register(modEventBus);
+    }
+
+    /** Which class remembers what's in a hand tool depends on the block. */
+    private static HandToolBlockEntity handTool(BlockPos pos, BlockState state) {
+        return (HandToolBlockEntity) ((HandToolBlock) state.getBlock()).newBlockEntity(pos, state);
     }
 
     private static <B extends VesselBlock> DeferredBlock<B> tool(CookingTool tool, Function<BlockBehaviour.Properties, B> factory,
