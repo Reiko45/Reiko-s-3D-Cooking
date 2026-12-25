@@ -1,19 +1,24 @@
 package io.github.reiko45.reikoscooking.client;
 
+import io.github.reiko45.reikoscooking.ReikosCooking;
 import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
+import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -26,8 +31,16 @@ public final class CookingClient {
         modEventBus.addListener(FoodModels::register);
         modEventBus.addListener(CookingClient::registerRenderers);
         modEventBus.addListener((ModelEvent.BakingCompleted event) -> FoodColors.forget());
+        modEventBus.addListener((RegisterColorHandlersEvent.Item event) ->
+                ModRegistries.CUSTOM_DISHES.values().forEach(dish -> event.register(FoodColors::ofPart, dish)));
+        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ModRegistries.RECIPE_CARD.get(),
+                ReikosCooking.id("written"), (stack, level, entity, seed) -> RecipeCardItem.isBlank(stack) ? 0.0F : 1.0F)));
+        RecipeCardItem.askForName = RecipeCardScreen::open;
         NeoForge.EVENT_BUS.addListener(CookingClient::addToolHints);
-        NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent event) -> DishBook.reopen());
+        NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent event) -> {
+            DishBook.reopen();
+            FoodColors.forget();
+        });
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

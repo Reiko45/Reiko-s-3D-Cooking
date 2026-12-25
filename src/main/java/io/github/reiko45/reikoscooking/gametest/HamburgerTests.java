@@ -140,8 +140,6 @@ public final class HamburgerTests {
             player.getInventory().clearContent();
             click(helper, player, TOP, new ItemStack(ModRegistries.SLICED_BUN.get()));
             click(helper, player, TOP, layers[0].copy());
-            click(helper, player, TOP, layers[0].copy());
-            helper.assertValueEqual(board.items().size(), 2, "layers after adding the same thing twice");
             click(helper, player, TOP, ItemStack.EMPTY);
             helper.assertFalse(board.isFinished(), "the burger should need every layer");
             click(helper, player, TOP, layers[1].copy());

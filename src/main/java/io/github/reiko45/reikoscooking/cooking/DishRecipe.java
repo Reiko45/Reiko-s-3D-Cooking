@@ -68,11 +68,11 @@ public record DishRecipe(CookingTool tool, List<Ingredient> ingredients, ItemSta
     }
 
     public static final class Serializer implements RecipeSerializer<DishRecipe> {
-        private static final MapCodec<DishRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        public static final MapCodec<DishRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 CookingTool.CODEC.fieldOf("tool").forGetter(DishRecipe::tool),
                 Ingredient.CODEC_NONEMPTY.listOf(1, MAX_INGREDIENTS).fieldOf("ingredients").forGetter(DishRecipe::ingredients),
                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(DishRecipe::result)).apply(instance, DishRecipe::new));
-        private static final StreamCodec<RegistryFriendlyByteBuf, DishRecipe> STREAM_CODEC = StreamCodec.composite(
+        public static final StreamCodec<RegistryFriendlyByteBuf, DishRecipe> STREAM_CODEC = StreamCodec.composite(
                 CookingTool.STREAM_CODEC, DishRecipe::tool,
                 Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INGREDIENTS)), DishRecipe::ingredients,
                 ItemStack.STREAM_CODEC, DishRecipe::result, DishRecipe::new);

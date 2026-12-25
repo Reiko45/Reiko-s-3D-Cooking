@@ -5,6 +5,8 @@ import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.HandCooking;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
+import io.github.reiko45.reikoscooking.custom.DishCommand;
+import io.github.reiko45.reikoscooking.network.CookingNetwork;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +32,10 @@ public final class ReikosCooking {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModRegistries.register(modEventBus);
         modEventBus.addListener(EventPriority.LOWEST, ReikosCooking::hideHarvestCraftsTools);
+        modEventBus.addListener(CookingNetwork::register);
         NeoForge.EVENT_BUS.addListener(HandCooking::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(HandCooking::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(DishCommand::register);
         NeoForge.EVENT_BUS.addListener(ToolPlacing::onUseItemOnBlock);
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> DishBook.reopen());
     }

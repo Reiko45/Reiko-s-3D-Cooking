@@ -1,0 +1,134 @@
+{
+  "values": [
+    "minecraft:water_bucket",
+    "minecraft:sugar",
+    {
+      "id": "#c:salt",
+      "required": false
+    },
+    {
+      "id": "#c:sugar",
+      "required": false
+    },
+    {
+      "id": "#c:cookingoil",
+      "required": false
+    },
+    {
+      "id": "#c:water",
+      "required": false
+    },
+    {
+      "id": "#c:vinegar",
+      "required": false
+    },
+    {
+      "id": "#c:stock",
+      "required": false
+    },
+    {
+      "id": "#c:flour",
+      "required": false
+    },
+    {
+      "id": "#c:spices",
+      "required": false
+    },
+    {
+      "id": "#c:blackpepper",
+      "required": false
+    },
+    {
+      "id": "#c:groundcinnamon",
+      "required": false
+    },
+    {
+      "id": "#c:condiments/saltandpepper",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodcore:freshwateritem",
+      "required": false
+    },
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:snowball",
+    {
+      "id": "reikosfarming:salt",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:black_pepper",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:peppercorns",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:flour",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:cornmeal",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:cooking_oil",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:olive_oil",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:sunflower_oil",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:vinegar",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:soy_sauce",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:curry_powder",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:ground_cinnamon",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:ground_vanilla",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:cinnamon_bark",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:vanilla_pods",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:dried_herbs",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:beet_sugar",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:soysauceitem",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:sesameoilitem",
+      "required": false
+    }
+  ]
+}

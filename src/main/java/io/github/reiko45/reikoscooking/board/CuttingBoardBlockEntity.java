@@ -5,6 +5,8 @@ import io.github.reiko45.reikoscooking.cooking.FoodInput;
 import io.github.reiko45.reikoscooking.cooking.SlicingRecipe;
 import io.github.reiko45.reikoscooking.cooking.StackingRecipe;
 import io.github.reiko45.reikoscooking.cooking.VesselBlockEntity;
+import io.github.reiko45.reikoscooking.custom.CustomDish;
+import io.github.reiko45.reikoscooking.custom.DishKind;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,15 +90,31 @@ public class CuttingBoardBlockEntity extends VesselBlockEntity {
         return done;
     }
 
-    /** The dish that's stacked on the board, if every layer is on. */
-    public Optional<StackingRecipe> stacked() {
+    /** The dish that's stacked on the board, if every layer is on, or if it's a burger of the player's own. */
+    public Optional<ItemStack> stacked() {
         return level == null || isFinished() ? Optional.empty()
-                : stackingRecipes().filter(recipe -> recipe.matches(new FoodInput(items()), level)).findFirst();
+                : stackingRecipes().filter(recipe -> recipe.matches(new FoodInput(items()), level)).map(StackingRecipe::result).findFirst()
+                        .or(() -> recipe().map(DishRecipe::result).filter(CuttingBoardBlockEntity::isOwnBurger));
+    }
+
+    private static boolean isOwnBurger(ItemStack stack) {
+        CustomDish dish = stack.get(ModRegistries.CUSTOM_DISH);
+        return dish != null && dish.kind() == DishKind.BURGER;
     }
 
     /** Puts the top on a stacked dish. */
-    public void close(StackingRecipe recipe) {
-        finish(recipe.result());
+    public void close(ItemStack burger) {
+        finish(burger);
+    }
+
+    @Override
+    protected DishKind ownKind() {
+        return items().size() > 1 && items().getFirst().is(ModRegistries.SLICED_BUN) ? DishKind.BURGER : DishKind.SALAD;
+    }
+
+    @Override
+    protected Optional<DishRecipe> ownRecipe() {
+        return slicing().isPresent() || stacked().isPresent() ? Optional.empty() : super.ownRecipe();
     }
 
     @Override

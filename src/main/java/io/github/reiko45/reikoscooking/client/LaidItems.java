@@ -3,6 +3,7 @@ package io.github.reiko45.reikoscooking.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -41,6 +42,11 @@ final class LaidItems {
             pose.translate(Mth.cos(angle) * radius, index * thickness(size) * 0.35F, Mth.sin(angle) * radius);
         }
         pose.mulPose(Axis.YP.rotationDegrees(index * 67.0F));
+    }
+
+    /** Whether a finished dish is shown as what's in it rather than on its plate: players' own dishes look like what they put in. */
+    static boolean showsIngredients(ItemStack dish) {
+        return dish.has(ModRegistries.CUSTOM_DISH);
     }
 
     /** Draws items lying around the pose's origin. */

@@ -51,7 +51,7 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
         if (work > 0.0F) {
             FoodModels.drawFilling(FoodColors.mix(items), surface * PIXEL, 4.05F * PIXEL, pose, buffers, light, overlay);
         }
-        if (showDish) {
+        if (showDish && !LaidItems.showsIngredients(tool.dish())) {
             drawDish(tool, surface + 0.05F, 0.36F, pose, buffers, light, overlay);
         } else if (!items.isEmpty()) {
             pose.pushPose();
@@ -73,7 +73,9 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
             FoodModels.drawFilling(FoodColors.mix(items), (1.6F + 1.2F * work) * PIXEL, 3.3F * PIXEL, pose, buffers, light, overlay);
         }
         if (showDish) {
-            drawDish(tool, 2.85F, 0.3F, pose, buffers, light, overlay);
+            if (!LaidItems.showsIngredients(tool.dish())) { // what has been ground up is all there is to see
+                drawDish(tool, 2.85F, 0.3F, pose, buffers, light, overlay);
+            }
         } else if (!items.isEmpty()) {
             pose.pushPose();
             pose.translate(0.0F, 2.6F * PIXEL, 0.0F);

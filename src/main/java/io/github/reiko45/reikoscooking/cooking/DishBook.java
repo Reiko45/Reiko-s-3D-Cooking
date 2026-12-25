@@ -1,13 +1,16 @@
 package io.github.reiko45.reikoscooking.cooking;
 
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.stream.Collectors;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -19,8 +22,15 @@ import net.minecraft.world.level.Level;
  */
 public final class DishBook {
     /** One book for each side: a game with a server in it has two recipe managers. */
-    private static final Map<RecipeManager, Map<CookingTool, List<DishRecipe>>> BOOKS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<RecipeManager, Book> BOOKS = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile int edition;
+
+    /**
+     * @param dishes the dishes of each tool, the pickiest first
+     * @param ingredients everything that some dish has in it
+     */
+    private record Book(Map<CookingTool, List<DishRecipe>> dishes, Set<Item> ingredients) {
+    }
 
     private DishBook() {
     }
@@ -37,14 +47,21 @@ public final class DishBook {
     }
 
     private static List<DishRecipe> dishes(Level level, CookingTool tool) {
-        return BOOKS.computeIfAbsent(level.getRecipeManager(), DishBook::write).getOrDefault(tool, List.of());
+        return BOOKS.computeIfAbsent(level.getRecipeManager(), DishBook::write).dishes().getOrDefault(tool, List.of());
     }
 
-    private static Map<CookingTool, List<DishRecipe>> write(RecipeManager recipes) {
-        return recipes.getAllRecipesFor(ModRegistries.DISH.get()).stream()
+    /** Whether some dish of some tool has {@code stack} in it. */
+    public static boolean isIngredient(Level level, ItemStack stack) {
+        return BOOKS.computeIfAbsent(level.getRecipeManager(), DishBook::write).ingredients().contains(stack.getItem());
+    }
+
+    private static Book write(RecipeManager recipes) {
+        List<DishRecipe> dishes = recipes.getAllRecipesFor(ModRegistries.DISH.get()).stream()
                 .sorted(Comparator.<RecipeHolder<DishRecipe>>comparingInt(dish -> choices(dish.value())).thenComparing(RecipeHolder::id))
-                .map(RecipeHolder::value)
-                .collect(Collectors.groupingBy(DishRecipe::tool, () -> new EnumMap<>(CookingTool.class), Collectors.toList()));
+                .map(RecipeHolder::value).toList();
+        return new Book(dishes.stream().collect(Collectors.groupingBy(DishRecipe::tool, () -> new EnumMap<>(CookingTool.class), Collectors.toList())),
+                dishes.stream().flatMap(dish -> dish.ingredients().stream()).flatMap(ingredient -> Arrays.stream(ingredient.getItems()))
+                        .map(ItemStack::getItem).collect(Collectors.toSet()));
     }
 
     /** How many different items a dish takes, over all its ingredients. */

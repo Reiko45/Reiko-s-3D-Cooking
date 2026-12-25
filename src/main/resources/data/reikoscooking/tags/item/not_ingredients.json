@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:stick",
+    "minecraft:paper",
+    "minecraft:bowl",
+    "minecraft:glass_bottle",
+    "minecraft:bucket",
+    "reikoscooking:burnt_food",
+    "minecraft:bone",
+    "minecraft:redstone",
+    "minecraft:wither_rose",
+    "minecraft:lily_of_the_valley",
+    "minecraft:flowering_azalea",
+    "minecraft:spore_blossom",
+    "#c:dyes",
+    "#minecraft:leaves",
+    "#minecraft:saplings"
+  ]
+}

@@ -1,7 +1,11 @@
 package io.github.reiko45.reikoscooking.client;
 
 import io.github.reiko45.reikoscooking.cooking.Meat;
+import io.github.reiko45.reikoscooking.custom.CustomDish;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.skillet.Frying;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,14 +15,21 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
 
 /** The colours of food: what it looks like as it cooks, and what it colours a soup, a batter or a sauce. */
 final class FoodColors {
     private static final int BROWNED = 0xFFC48A52;
     private static final int DARK = 0xFF6E4326;
     static final int BURNT = 0xFF241C19;
-    /** The average colour of each item's picture. */
-    private static final Map<Item, Integer> AVERAGES = new HashMap<>();
+    /** The main colour of each item's picture. */
+    private static final Map<Item, Integer> COLORS = new HashMap<>();
+    /** What each item is smoked into, or empty. */
+    private static final Map<Item, ItemStack> COOKED = new HashMap<>();
+    /** How many hues colours are sorted into. */
+    private static final int HUES = 12;
 
     /** The colours of a ground meat, raw and cooked through. */
     record MeatColors(int raw, int done) {
@@ -27,34 +38,90 @@ final class FoodColors {
     private FoodColors() {
     }
 
-    /** Forgets the colours of items, for when their pictures have changed. */
+    /** Forgets the colours of items, for when their pictures or the ways to cook them have changed. */
     static void forget() {
-        AVERAGES.clear();
+        COLORS.clear();
+        COOKED.clear();
     }
 
-    /** The average colour of the item's picture. */
+    /** The main colour of the item's picture, or for a dish that a player made up, of what's in it. */
     static int of(ItemStack stack) {
-        return AVERAGES.computeIfAbsent(stack.getItem(), item -> average(Minecraft.getInstance().getItemRenderer()
+        CustomDish dish = stack.get(ModRegistries.CUSTOM_DISH);
+        if (dish != null) {
+            return mix(dish.mains());
+        }
+        return COLORS.computeIfAbsent(stack.getItem(), item -> mainColor(Minecraft.getInstance().getItemRenderer()
                 .getModel(stack, null, null, 0).getParticleIcon()));
     }
 
-    private static int average(TextureAtlasSprite sprite) {
-        long red = 0;
-        long green = 0;
-        long blue = 0;
-        int count = 0;
+    /** What {@code stack} looks like once it has been on the heat: a steak for raw beef, or else as it is. */
+    static ItemStack cooked(ItemStack stack) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || stack.has(ModRegistries.CUSTOM_DISH)) {
+            return stack;
+        }
+        ItemStack cooked = COOKED.computeIfAbsent(stack.getItem(), item -> level.getRecipeManager()
+                .getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
+                .map(recipe -> recipe.value().getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY));
+        return cooked.isEmpty() ? stack : cooked;
+    }
+
+    /**
+     * The colour of one part of a dish that a player made up. Part 0 is a sauce of everything in it, and parts 1 to 3
+     * are pieces of the ingredients that matter most. A dish of fewer has the same ones in several shades.
+     */
+    static int ofPart(ItemStack stack, int part) {
+        CustomDish dish = stack.get(ModRegistries.CUSTOM_DISH);
+        if (dish == null || part < 0) {
+            return FoodModels.WHITE;
+        }
+        List<ItemStack> mains = dish.mains();
+        if (part == 0 || mains.isEmpty()) {
+            return mix(mains);
+        }
+        ItemStack main = mains.get((part - 1) % mains.size());
+        int color = dish.kind().isHeated() ? FastColor.ARGB32.lerp(0.08F, of(cooked(main)), BROWNED) : of(main);
+        return part <= mains.size() ? color : FastColor.ARGB32.lerp(0.12F * part, color, part % 2 == 0 ? FoodModels.WHITE : DARK);
+    }
+
+    /**
+     * The colour that stands out in a picture: the average of its pixels of the hue that there's most of. That leaves out
+     * a carrot's leaves and a melon's rind, which would make everything they're mixed into brown.
+     */
+    private static int mainColor(TextureAtlasSprite sprite) {
+        double[][] sums = new double[HUES + 1][4]; // of red, green, blue and weight for each hue, and for greys at the end
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
                 int pixel = sprite.getPixelRGBA(0, x, y); // ABGR, despite the name
                 if (FastColor.ABGR32.alpha(pixel) > 127) {
-                    red += FastColor.ABGR32.red(pixel);
-                    green += FastColor.ABGR32.green(pixel);
-                    blue += FastColor.ABGR32.blue(pixel);
-                    count++;
+                    int red = FastColor.ABGR32.red(pixel);
+                    int green = FastColor.ABGR32.green(pixel);
+                    int blue = FastColor.ABGR32.blue(pixel);
+                    int brightest = Math.max(red, Math.max(green, blue));
+                    int range = brightest - Math.min(red, Math.min(green, blue));
+                    double weight = 0.1 + range / 255.0;
+                    double[] sum = sums[range * 5 < brightest ? HUES : hue(red, green, blue, brightest, range)];
+                    sum[0] += red * weight;
+                    sum[1] += green * weight;
+                    sum[2] += blue * weight;
+                    sum[3] += weight;
                 }
             }
         }
-        return count == 0 ? FoodModels.WHITE : FastColor.ARGB32.color(255, (int) (red / count), (int) (green / count), (int) (blue / count));
+        double[] most = Arrays.stream(sums).max(Comparator.comparingDouble(sum -> sum[3])).orElseThrow();
+        if (most[3] == 0.0) {
+            return FoodModels.WHITE;
+        }
+        // A little brighter, to make up for outlines and shadows.
+        double scale = Math.min(1.15 / most[3], 255.0 / Math.max(most[0], Math.max(most[1], most[2])));
+        return FastColor.ARGB32.color(255, (int) (most[0] * scale), (int) (most[1] * scale), (int) (most[2] * scale));
+    }
+
+    /** Which of the {@link #HUES} a colour has, starting from red. */
+    private static int hue(int red, int green, int blue, int brightest, int range) {
+        double hue = brightest == red ? (double) (green - blue) / range
+                : brightest == green ? 2.0 + (double) (blue - red) / range : 4.0 + (double) (red - green) / range;
+        return Math.floorMod((int) Math.round(hue * HUES / 6.0), HUES);
     }
 
     /** The colour of all of {@code stacks} mixed together. */

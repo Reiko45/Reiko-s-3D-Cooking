@@ -12,6 +12,11 @@ public final class Config {
                     "Reopen the world or run /reload after changing this.")
             .define("craftingGridCooking", false);
 
+    public static final ModConfigSpec.BooleanValue CUSTOM_DISHES = BUILDER
+            .comment("Let players cook any mix of food into a dish of their own, and save it with a recipe card.",
+                    "When false, cooking tools only take what some recipe asks for.")
+            .define("customDishes", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {

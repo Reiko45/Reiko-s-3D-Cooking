@@ -31,7 +31,7 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
         }
         pose.pushPose();
         pose.translate(0.0F, 1.0F * PIXEL, 0.0F);
-        if (!dish.isEmpty() && baked < PanContents.BURN_TICKS) {
+        if (!dish.isEmpty() && baked < PanContents.BURN_TICKS && !LaidItems.showsIngredients(dish)) {
             LaidItems.draw(dish, 0.5F, FoodModels.WHITE, pose, buffers, light, overlay);
         } else {
             int tint = FoodColors.browning(baked, PanContents.BAKE_TICKS, PanContents.BURN_TICKS);

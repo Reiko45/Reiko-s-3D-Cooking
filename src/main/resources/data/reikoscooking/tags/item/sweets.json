@@ -1,0 +1,79 @@
+{
+  "values": [
+    "minecraft:apple",
+    "minecraft:golden_apple",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:melon_slice",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "minecraft:chorus_fruit",
+    "minecraft:sugar",
+    "minecraft:honey_bottle",
+    "minecraft:cocoa_beans",
+    "minecraft:cookie",
+    {
+      "id": "#c:fruits",
+      "required": false
+    },
+    {
+      "id": "#c:sugar",
+      "required": false
+    },
+    {
+      "id": "#c:honey",
+      "required": false
+    },
+    {
+      "id": "#c:caramel",
+      "required": false
+    },
+    {
+      "id": "#c:chocolatebar",
+      "required": false
+    },
+    {
+      "id": "#c:cocoapowder",
+      "required": false
+    },
+    {
+      "id": "#c:jellies",
+      "required": false
+    },
+    {
+      "id": "#c:juices",
+      "required": false
+    },
+    {
+      "id": "#c:marshmellows",
+      "required": false
+    },
+    {
+      "id": "#c:icecream",
+      "required": false
+    },
+    {
+      "id": "#c:icecreams",
+      "required": false
+    },
+    {
+      "id": "#c:cream",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:cocoa_powder",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:molasses",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:beet_syrup",
+      "required": false
+    },
+    {
+      "id": "reikosfarming:beet_sugar",
+      "required": false
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package io.github.reiko45.reikoscooking.cooking;
 
 import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.ReikosCooking;
+import io.github.reiko45.reikoscooking.custom.SavedDishes;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -14,6 +15,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * Takes the dishes of HarvestCraft and Reiko's Farming out of the crafting grid, so they have to be cooked by hand.
@@ -42,6 +46,17 @@ public final class HandCooking {
         HolderLookup.Provider registries = event.getRegistryAccess();
         event.addListener((ResourceManagerReloadListener) resourceManager ->
                 recipeManager.replaceRecipes(convert(recipeManager.getRecipes(), registries, Config.CRAFTING_GRID_COOKING.get())));
+        // While a world is still being opened there's no telling yet what its players have saved: see onServerStarted.
+        event.addListener((ResourceManagerReloadListener) resourceManager -> {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null && server.isReady()) {
+                SavedDishes.addTo(recipeManager, server);
+            }
+        });
+    }
+
+    public static void onServerStarted(ServerStartedEvent event) {
+        SavedDishes.addTo(event.getServer().getRecipeManager(), event.getServer());
     }
 
     /** {@code recipes} with the dishes made by hand, and also in the crafting grid if {@code keepGrid} is set. */

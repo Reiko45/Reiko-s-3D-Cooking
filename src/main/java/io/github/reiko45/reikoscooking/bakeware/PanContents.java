@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.custom.CustomCooking;
+import io.github.reiko45.reikoscooking.custom.DishKind;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,21 +56,27 @@ public record PanContents(ItemContainerContents items, int choice, ItemContainer
         return dish.copyOne();
     }
 
-    /** Whether this can go in the oven: it holds everything some dish needs, and isn't done yet. */
+    /** Whether this can go in the oven: it holds something to bake, and isn't done yet. */
     public boolean isBakeable(Level level) {
-        return dishStack().isEmpty() && !DishBook.find(level, CookingTool.BAKEWARE, itemList()).isEmpty();
+        return dishStack().isEmpty() && !baking(level).isEmpty();
+    }
+
+    /** What the ingredients bake into: a dish that a recipe has, or else one of the player's own. Don't change the stack. */
+    private ItemStack baking(Level level) {
+        List<ItemStack> items = itemList();
+        List<DishRecipe> recipes = DishBook.find(level, CookingTool.BAKEWARE, items);
+        return recipes.isEmpty() ? CustomCooking.recipe(level, DishKind.BAKE, items).map(DishRecipe::result).orElse(ItemStack.EMPTY)
+                : recipes.get(Math.min(choice, recipes.size() - 1)).result();
     }
 
     /** This after {@code baked} ticks in the oven, with whatever has become of it. */
     public PanContents bakedFor(int baked, Level level) {
-        List<ItemStack> items = itemList();
         ItemStack dish = ItemStack.EMPTY;
         if (baked >= BURN_TICKS) {
             dish = ModRegistries.BURNT_FOOD.get().getDefaultInstance();
         } else if (baked >= BAKE_TICKS) {
-            List<DishRecipe> recipes = DishBook.find(level, CookingTool.BAKEWARE, items);
-            dish = recipes.isEmpty() ? ItemStack.EMPTY : recipes.get(Math.min(choice, recipes.size() - 1)).result().copy();
+            dish = baking(level).copy();
         }
-        return of(items, choice, dish, baked);
+        return of(itemList(), choice, dish, baked);
     }
 }

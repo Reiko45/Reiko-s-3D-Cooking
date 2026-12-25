@@ -21,7 +21,8 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <ul>
  *   <li>Right-click with an ingredient to add it.</li>
- *   <li>Right-click with an empty hand to cook. While something is still missing, that says what.</li>
+ *   <li>Right-click with an empty hand to cook. If no recipe has the ingredients, the first click only says which dish
+ *       of the player's own they'll be, and the next one starts on it.</li>
  *   <li>Right-click with an empty hand to take the finished dish.</li>
  *   <li>Sneak and right-click with an empty hand to take the last ingredient back. If the ingredients make more than
  *       one dish, that goes through those first.</li>
@@ -65,7 +66,7 @@ public abstract class VesselBlock extends PlacedToolBlock {
             vessel.add(stack);
             stack.consume(1, player);
             playAddSound(level, pos);
-            vessel.describeRecipe().ifPresent(description -> player.displayClientMessage(description, true));
+            player.displayClientMessage(isComplete(vessel) ? vessel.describeRecipe().orElse(Component.empty()) : vessel.hint(), true);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -95,9 +96,16 @@ public abstract class VesselBlock extends PlacedToolBlock {
         } else if (isComplete(vessel)) {
             work(state, serverLevel, pos, player);
         } else {
-            player.displayClientMessage(vessel.hint(), true);
+            startOwn(vessel, player);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** Sets out to make a dish that no recipe has, or if that can't be done, says what's still missing for one that has a recipe. */
+    protected static void startOwn(VesselBlockEntity vessel, Player player) {
+        player.displayClientMessage(vessel.startOwn()
+                .<Component>map(recipe -> Component.translatable("reikoscooking.vessel.own", recipe.result().getHoverName()))
+                .orElseGet(vessel::hint), true);
     }
 
     protected static void tell(Player player, String key) {

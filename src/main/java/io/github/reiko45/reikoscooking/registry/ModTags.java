@@ -16,6 +16,13 @@ public final class ModTags {
     /** Sauces, which are spread on as a layer. */
     public static final TagKey<Item> CONDIMENTS = common("condiments");
 
+    /** Ingredients that a dish isn't named after, unless there's nothing else in it: water, oil, salt and spices. */
+    public static final TagKey<Item> SEASONINGS = TagKey.create(Registries.ITEM, ReikosCooking.id("seasonings"));
+    /** Dishes of nothing but these have the names of desserts. */
+    public static final TagKey<Item> SWEETS = TagKey.create(Registries.ITEM, ReikosCooking.id("sweets"));
+    /** Things that recipes or players use like food, but that don't go in a dish that a player makes up. */
+    public static final TagKey<Item> NOT_INGREDIENTS = TagKey.create(Registries.ITEM, ReikosCooking.id("not_ingredients"));
+
     private ModTags() {
     }
 

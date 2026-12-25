@@ -14,6 +14,10 @@ import io.github.reiko45.reikoscooking.cooking.SlicingRecipe;
 import io.github.reiko45.reikoscooking.cooking.StackingRecipe;
 import io.github.reiko45.reikoscooking.cooking.ToolItem;
 import io.github.reiko45.reikoscooking.cooking.VesselBlock;
+import io.github.reiko45.reikoscooking.custom.CustomDish;
+import io.github.reiko45.reikoscooking.custom.CustomDishItem;
+import io.github.reiko45.reikoscooking.custom.DishKind;
+import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlock;
@@ -126,6 +130,21 @@ public final class ModRegistries {
     /** What anything left on the heat too long turns into. */
     public static final DeferredItem<Item> BURNT_FOOD = ITEMS.registerSimpleItem("burnt_food", food(1, 0.1F));
 
+    /** The dishes that players make up. */
+    public static final Map<DishKind, DeferredItem<CustomDishItem>> CUSTOM_DISHES = new EnumMap<>(DishKind.class);
+
+    static {
+        for (DishKind kind : DishKind.values()) {
+            CUSTOM_DISHES.put(kind, ITEMS.registerItem("custom_" + kind.getSerializedName(), properties -> new CustomDishItem(kind, properties)));
+        }
+    }
+
+    public static final DeferredItem<RecipeCardItem> RECIPE_CARD = ITEMS.registerItem("recipe_card", RecipeCardItem::new);
+
+    /** What a dish that a player made up consists of, or what the recipe on a card is for. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomDish>> CUSTOM_DISH = COMPONENTS.registerComponentType(
+            "custom_dish", builder -> builder.persistent(CustomDish.CODEC).networkSynchronized(CustomDish.STREAM_CODEC).cacheEncoding());
+
     /** What's in a baking dish that's being carried. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanContents>> PAN_CONTENTS = COMPONENTS.registerComponentType(
             "pan_contents", builder -> builder.persistent(PanContents.CODEC).networkSynchronized(PanContents.STREAM_CODEC));
@@ -147,7 +166,9 @@ public final class ModRegistries {
                 .title(Component.translatable("itemGroup.reikoscooking"))
                 .withTabsBefore(CreativeModeTabs.FOOD_AND_DRINKS)
                 .icon(() -> KITCHEN_STOVE_ITEM.get().getDefaultInstance())
-                .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+                // Players' own dishes are nothing without what's in them.
+                .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get)
+                        .filter(item -> !(item instanceof CustomDishItem)).forEach(output::accept))
                 .build());
     }
 

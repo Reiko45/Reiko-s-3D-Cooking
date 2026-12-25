@@ -22,9 +22,8 @@ this mod needs those three as well.
 
 There are no menus. Set a cooking tool down like a block, then right-click it:
 
-- **with an ingredient** to add it. A tool only takes things that some dish has together.
-- **with an empty hand** to cook. While something is missing, that says what is still needed, and each click names
-  another dish.
+- **with an ingredient** to add it. That says what the food in it can become, and what is still needed for that.
+- **with an empty hand** to cook. If no recipe has these ingredients, they become [a dish of your own](#dishes-of-your-own).
 - **with an empty hand** once more to take the finished dish.
 - **with an empty hand while sneaking** to take the last ingredient back. If the ingredients make more than one
   dish, that first switches between those.
@@ -71,6 +70,29 @@ Burgers and sandwiches with ground meat are put together by hand:
 3. Put the patty and everything else on the Sliced Bun, in any order. Right-click with an empty hand to close the
    burger, and once more to pick it up.
 
+### Dishes of your own
+
+Any mix of food can be cooked, up to eight things at a time. When no recipe has them, the first click with an empty hand
+says what you are making, such as a Beef, Potato and Carrot Stew, and from then on it cooks like anything else.
+
+- **The tool decides the kind of dish:** the Cutting Board makes salads, and burgers if you start with a Sliced Bun; the
+  Skillet stir-fries, the Saucepan soups, the Pot stews, the Baking Dish bakes, the Mixing Bowl mixes, the Juicer
+  juices, the Mortar and Pestle spreads and the Rolling Pin rolls.
+- **The ingredients decide the rest:** the dish is named after them and has their colours. It feeds as much as they do,
+  cooked if it was on the heat, plus a tenth for each different one, shared out over a few portions. Effects are shared
+  out too.
+- **Dishes can go into other dishes,** as long as there are no more than 24 basic ingredients in all.
+- **Recipes always win.** If HarvestCraft or another mod has a dish with exactly these ingredients, that is what you get.
+
+To save a dish, make **Recipe Cards** (paper and coal or charcoal make four). Right-click the tool with one while your
+dish is in it, or hold the card in one hand and the dish in the other, and write down a name. From then on everyone
+in the world can cook it under that name. It shows up in the hints and in Just Enough Items like any other recipe.
+Only the player who saved a dish can rename it, by writing another card.
+
+`/reikoscooking dishes` lists the saved dishes, and operators can delete one with `/reikoscooking forget <name>`. To play
+without dishes of your own, set `customDishes = false` in `config/reikoscooking-common.toml` or in the mod's Config screen.
+Dishes that were saved before can still be cooked.
+
 ### 3D food
 
 Every item in HarvestCraft has an original 3D model in place of its flat picture: the food, the crops,
@@ -94,6 +116,9 @@ examples of the last three. A dish looks like this:
   "result": { "id": "minecraft:rabbit_stew" }
 }
 ```
+
+Three item tags in `reikoscooking` shape the dishes that players make up: `seasonings` don't show up in their names,
+dishes of nothing but `sweets` are named like desserts, and `not_ingredients` can't be cooked with.
 
 The tools are `cutting_board`, `skillet`, `saucepan`, `pot`, `bakeware`, `mixing_bowl`, `juicer`, `grinder` and `roller`.
 

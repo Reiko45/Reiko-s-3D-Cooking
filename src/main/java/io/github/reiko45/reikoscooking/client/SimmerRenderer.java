@@ -41,7 +41,7 @@ public class SimmerRenderer implements BlockEntityRenderer<SimmerBlockEntity> {
         pose.pushPose();
         FoodModels.center(pose, pot.getBlockState());
         FoodModels.drawFilling(brothColor(pot), surface, radius, pose, buffers, light, overlay);
-        if (pot.isFinished() && !pot.isBurnt()) {
+        if (pot.isFinished() && !pot.isBurnt() && !LaidItems.showsIngredients(pot.dish())) {
             pose.translate(0.0F, surface + 0.05F * PIXEL, 0.0F);
             LaidItems.draw(pot.dish(), 0.38F, FoodModels.WHITE, pose, buffers, light, overlay);
         } else {
@@ -53,7 +53,7 @@ public class SimmerRenderer implements BlockEntityRenderer<SimmerBlockEntity> {
                 float bob = simmering ? Mth.sin(time * 0.25F + i * 2.1F) * 0.25F : 0.0F;
                 pose.translate(0.0F, surface + (bob - 0.1F - 0.15F * pot.progress()) * PIXEL, 0.0F);
                 LaidItems.spread(i, items.size(), radius * 0.5F, 0.26F, pose);
-                LaidItems.draw(items.get(i), 0.26F, tint, pose, buffers, light, overlay);
+                LaidItems.draw(pot.progress() > 0.5F ? FoodColors.cooked(items.get(i)) : items.get(i), 0.26F, tint, pose, buffers, light, overlay);
                 pose.popPose();
             }
         }

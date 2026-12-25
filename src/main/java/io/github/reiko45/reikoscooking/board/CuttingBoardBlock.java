@@ -79,7 +79,7 @@ public class CuttingBoardBlock extends VesselBlock {
         } else if (board.recipe().isPresent()) {
             done = board.chop(board.recipe().get());
         } else {
-            player.displayClientMessage(board.hint(), true);
+            startOwn(board, player);
             return;
         }
         knife.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
@@ -97,8 +97,8 @@ public class CuttingBoardBlock extends VesselBlock {
     @Override
     protected void work(BlockState state, ServerLevel level, BlockPos pos, Player player) {
         if (level.getBlockEntity(pos) instanceof CuttingBoardBlockEntity board) {
-            board.stacked().ifPresentOrElse(dish -> {
-                board.close(dish);
+            board.stacked().ifPresentOrElse(burger -> {
+                board.close(burger);
                 level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
             }, () -> tell(player, "block.reikoscooking.cutting_board.use_knife"));
         }

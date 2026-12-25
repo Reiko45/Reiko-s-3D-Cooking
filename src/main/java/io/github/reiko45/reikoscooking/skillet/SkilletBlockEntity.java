@@ -1,5 +1,6 @@
 package io.github.reiko45.reikoscooking.skillet;
 
+import io.github.reiko45.reikoscooking.cooking.DishRecipe;
 import io.github.reiko45.reikoscooking.cooking.FryingRecipe;
 import io.github.reiko45.reikoscooking.cooking.Heat;
 import io.github.reiko45.reikoscooking.cooking.VesselBlockEntity;
@@ -56,6 +57,11 @@ public class SkilletBlockEntity extends VesselBlockEntity {
     public Optional<Frying> frying() {
         return (items().size() == 1 ? fryingRecipe(items().getFirst()) : Optional.<FryingRecipe>empty()).map(Frying::of)
                 .or(() -> recipe().map(Frying::of));
+    }
+
+    @Override
+    protected Optional<DishRecipe> ownRecipe() {
+        return frying().isPresent() ? Optional.empty() : super.ownRecipe();
     }
 
     @Override

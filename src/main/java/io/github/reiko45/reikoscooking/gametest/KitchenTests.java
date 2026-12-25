@@ -59,9 +59,9 @@ public final class KitchenTests {
         helper.succeed();
     }
 
-    /** Ingredients that don't make anything together don't go in together, and the last one can be taken back. */
+    /** Only food goes in, and the last ingredient can be taken back. */
     @GameTest(template = "empty")
-    public static void onlyWhatGoesTogetherGoesIn(GameTestHelper helper) {
+    public static void onlyFoodGoesIn(GameTestHelper helper) {
         SimmerBlockEntity pot = onCounter(helper, ModRegistries.POT.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, TOP, new ItemStack(Items.DIRT));
