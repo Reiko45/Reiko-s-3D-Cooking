@@ -52,6 +52,12 @@ Burgers and sandwiches with ground meat are put together by hand:
 3. Put the patty and everything else on the Sliced Bun, in any order. Right-click with an empty hand to close the
    burger, and once more to pick it up.
 
+### 3D food
+
+These HarvestCraft foods have a 3D model in place of their flat picture: pies, toasts, yogurts, juices, smoothies,
+jellies, jelly sandwiches, sodas, muffins, donuts, and the burgers above. The rest still look the way HarvestCraft
+draws them.
+
 ### For data packs
 
 HarvestCraft's crafting recipes with a cooking tool, and those of Reiko's Farming, are turned into recipes of the type
