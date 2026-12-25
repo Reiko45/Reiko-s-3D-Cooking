@@ -1,9 +1,12 @@
 package io.github.reiko45.reikoscooking.cooking;
 
 import com.mojang.serialization.Codec;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,29 +20,33 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 /**
- * The cooking tools of Pam's HarvestCraft 2: Food Core. Nearly every HarvestCraft dish is a shapeless
- * crafting recipe with exactly one of these among its ingredients, which says how the dish is made.
- * Each can be set down as a block with the same name as here.
+ * The cooking tools. Each is an item and a block with the same name as here.
+ *
+ * <p>They take the place of the ones in Pam's HarvestCraft 2: Food Core. Nearly every HarvestCraft dish is a shapeless
+ * crafting recipe with exactly one of those among its ingredients, which says how the dish is made.
  */
 public enum CookingTool implements StringRepresentable {
-    CUTTING_BOARD("tool_cuttingboard"),
-    SKILLET("tool_skillet"),
-    SAUCEPAN("tool_saucepan"),
-    POT("tool_pot"),
-    BAKEWARE("tool_bakeware"),
-    MIXING_BOWL("tool_mixingbowl"),
-    JUICER("tool_juicer"),
-    GRINDER("tool_grinder"),
-    ROLLER("tool_roller");
+    CUTTING_BOARD("cuttingboard"),
+    SKILLET("skillet"),
+    SAUCEPAN("saucepan"),
+    POT("pot"),
+    BAKEWARE("bakeware"),
+    MIXING_BOWL("mixingbowl"),
+    JUICER("juicer"),
+    GRINDER("grinder"),
+    ROLLER("roller");
 
     public static final Codec<CookingTool> CODEC = StringRepresentable.fromEnum(CookingTool::values);
     public static final StreamCodec<ByteBuf, CookingTool> STREAM_CODEC = ByteBufCodecs.idMapper(
             ByIdMap.continuous(CookingTool::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), CookingTool::ordinal);
 
     private final TagKey<Item> tag;
+    private final ResourceLocation harvestCraftsItem;
 
-    CookingTool(String tagName) {
-        this.tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", tagName));
+    /** @param harvestCraftsName what HarvestCraft calls the tool in the names of its tag and its item */
+    CookingTool(String harvestCraftsName) {
+        this.tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tool_" + harvestCraftsName));
+        this.harvestCraftsItem = ResourceLocation.fromNamespaceAndPath("pamhc2foodcore", harvestCraftsName + "item");
     }
 
     /** The shared item tag that recipes ask for this tool by. */
@@ -50,6 +57,21 @@ public enum CookingTool implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    public ToolItem item() {
+        return ModRegistries.TOOL_ITEMS.get(this).get();
+    }
+
+    /** The tool that {@code stack} is, if it's one of HarvestCraft's own, which this mod's have taken the place of. */
+    public static Optional<CookingTool> ofHarvestCraft(ItemStack stack) {
+        ResourceLocation item = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return Arrays.stream(values()).filter(tool -> tool.harvestCraftsItem.equals(item)).findFirst();
+    }
+
+    /** HarvestCraft's own tools become this mod's, with the same name and contents. Anything else stays what it is. */
+    public static ItemStack replaceHarvestCrafts(ItemStack stack) {
+        return ofHarvestCraft(stack).map(tool -> stack.transmuteCopy(tool.item())).orElse(stack);
     }
 
     /** The tool that {@code stack} is, if any. */

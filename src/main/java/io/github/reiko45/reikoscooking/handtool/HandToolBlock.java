@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A mixing bowl, juicer, mortar or rolling pin set down in the world. With every ingredient in, each right-click with
- * an empty hand is one stroke of the spoon, squeeze, grind or roll, until the dish is done.
+ * an empty hand is one turn of the whisk, squeeze, grind or roll, until the dish is done.
  */
 public class HandToolBlock extends VesselBlock {
     public static final MapCodec<HandToolBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -75,7 +75,7 @@ public class HandToolBlock extends VesselBlock {
 
     private SoundEvent strokeSound() {
         return switch (kind()) {
-            case MIXING_BOWL -> SoundEvents.BAMBOO_WOOD_HIT;
+            case MIXING_BOWL -> SoundEvents.CHAIN_HIT;
             case JUICER -> SoundEvents.SLIME_SQUISH_SMALL;
             case GRINDER -> SoundEvents.GRAVEL_HIT;
             default -> SoundEvents.WOOL_STEP;

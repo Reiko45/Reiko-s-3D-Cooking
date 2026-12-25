@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["NSN", " I "],
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "N": { "tag": "c:nuggets/iron" },
+    "S": { "tag": "c:rods/wooden" }
+  },
+  "result": { "id": "reikoscooking:mixing_bowl" }
+}

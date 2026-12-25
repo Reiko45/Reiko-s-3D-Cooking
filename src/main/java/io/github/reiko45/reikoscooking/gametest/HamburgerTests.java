@@ -9,6 +9,7 @@ import static io.github.reiko45.reikoscooking.gametest.Kitchen.onStove;
 
 import io.github.reiko45.reikoscooking.ReikosCooking;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlock;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlockEntity;
@@ -34,7 +35,7 @@ public final class HamburgerTests {
     @GameTest(template = "empty")
     public static void theSkilletGoesOnTheStove(GameTestHelper helper) {
         helper.setBlock(BASE, ModRegistries.KITCHEN_STOVE.get());
-        click(helper, helper.makeMockPlayer(GameType.SURVIVAL), BASE, new ItemStack(foodCore("skilletitem")));
+        click(helper, helper.makeMockPlayer(GameType.SURVIVAL), BASE, new ItemStack(CookingTool.SKILLET.item()));
         helper.assertBlockPresent(ModRegistries.SKILLET.get(), TOP);
         helper.succeed();
     }

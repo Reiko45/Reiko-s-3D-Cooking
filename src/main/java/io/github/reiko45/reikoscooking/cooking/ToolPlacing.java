@@ -20,7 +20,10 @@ import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 
-/** Lets players set HarvestCraft's cooking tools down like blocks. */
+/**
+ * Lets players set HarvestCraft's own cooking tools down as well, so that those from before this mod had its own aren't
+ * lost. They turn into this mod's when they're set down.
+ */
 public final class ToolPlacing {
     private static final int PICK_UP_COOLDOWN = 10;
 
@@ -29,7 +32,7 @@ public final class ToolPlacing {
 
     /** True if {@code stack} is a tool that can be set down. */
     public static boolean isPlaceable(ItemStack stack) {
-        return blockFor(stack) != null;
+        return stack.getItem() instanceof ToolItem || blockFor(stack) != null;
     }
 
     /** Puts a tool that was just picked up in the player's empty hand. It can't be set down for a moment, or holding the button would do that. */

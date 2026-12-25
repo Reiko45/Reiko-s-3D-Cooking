@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** Registers what the client draws for this mod, and the hints on HarvestCraft's tools. */
+/** Registers what the client draws for this mod, and the hints on the tools. */
 public final class CookingClient {
     private CookingClient() {
     }

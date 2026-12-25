@@ -44,18 +44,17 @@ public final class KitchenTests {
     private KitchenTests() {
     }
 
-    /** All of HarvestCraft's tools go down as blocks, and come back as the same items. */
+    /** All of the tools go down as blocks, and come back as the same items. */
     @GameTest(template = "empty")
     public static void everyToolIsSetDownAndPickedUp(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         for (CookingTool tool : CookingTool.values()) {
             helper.setBlock(BASE, Blocks.STONE);
-            Item item = Ingredient.of(tool.tag()).getItems()[0].getItem();
-            click(helper, player, BASE, new ItemStack(item));
+            click(helper, player, BASE, new ItemStack(tool.item()));
             helper.assertBlockPresent(ModRegistries.TOOLS.get(tool).get(), TOP);
             helper.assertTrue(player.getMainHandItem().isEmpty(), "the " + tool + " should have left the player's hand");
             helper.getLevel().destroyBlock(helper.absolutePos(TOP), true);
-            helper.assertItemEntityPresent(item, TOP, 2.0);
+            helper.assertItemEntityPresent(tool.item(), TOP, 2.0);
         }
         helper.succeed();
     }
@@ -278,7 +277,7 @@ public final class KitchenTests {
     public static void aBrokenBakingDishDropsEverythingOnce(GameTestHelper helper) {
         helper.setBlock(BASE, Blocks.STONE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Item bakeware = Ingredient.of(CookingTool.BAKEWARE.tag()).getItems()[0].getItem();
+        Item bakeware = CookingTool.BAKEWARE.item();
         click(helper, player, BASE, new ItemStack(bakeware));
         click(helper, player, TOP, new ItemStack(foodCore("doughitem")));
         click(helper, player, TOP, NOTHING);

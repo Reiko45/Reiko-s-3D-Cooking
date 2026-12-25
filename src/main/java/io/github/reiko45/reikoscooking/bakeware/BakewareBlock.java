@@ -49,7 +49,7 @@ public class BakewareBlock extends VesselBlock {
 
     @Override
     protected void work(BlockState state, ServerLevel level, BlockPos pos, Player player) {
-        if (level.getBlockEntity(pos) instanceof BakewareBlockEntity pan && !pan.tool().isEmpty()) {
+        if (level.getBlockEntity(pos) instanceof BakewareBlockEntity pan) {
             ItemStack filled = pan.pickUp();
             level.removeBlock(pos, false);
             ToolPlacing.pickUp(player, filled);

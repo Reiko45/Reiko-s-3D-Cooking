@@ -37,9 +37,10 @@ public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
         pose.translate(0.0F, OVEN_FLOOR, -2.0F * PIXEL);
         pose.scale(0.6F, 0.6F, 0.6F);
         FoodModels.draw(FoodModels.BAKEWARE, pose, buffers, inOven, overlay);
-        // Tipped towards the window, or the walls of the dish would hide it.
-        pose.translate(0.0F, 1.2F * PIXEL, 0.0F);
+        // Tipped towards the window, or the walls of the dish would hide it, and small enough not to poke through them.
+        pose.translate(0.0F, 1.9F * PIXEL, 0.0F);
         pose.mulPose(Axis.XP.rotationDegrees(-14.0F));
+        pose.scale(0.8F, 0.8F, 0.8F);
         BakewareRenderer.drawContents(contents.itemList(), dish, stove.baked(), pose, buffers, inOven, overlay);
         pose.popPose();
     }

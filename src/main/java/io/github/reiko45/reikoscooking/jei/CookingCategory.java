@@ -12,7 +12,6 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.Ingredient;
 
 /** The page of one cooking tool in Just Enough Items: up to eight ingredients, the dish and what to do. */
 final class CookingCategory extends AbstractRecipeCategory<CookingPage> {
@@ -27,7 +26,7 @@ final class CookingCategory extends AbstractRecipeCategory<CookingPage> {
 
     CookingCategory(CookingTool tool, RecipeType<CookingPage> type, IGuiHelper gui) {
         super(type, Component.translatable("block.reikoscooking." + tool.getSerializedName()),
-                gui.createDrawableItemStack(Ingredient.of(tool.tag()).getItems()[0]), WIDTH, TEXT_TOP + TEXT_HEIGHT);
+                gui.createDrawableItemLike(tool.item()), WIDTH, TEXT_TOP + TEXT_HEIGHT);
         this.tool = tool;
         this.arrow = gui.getRecipeArrow();
     }

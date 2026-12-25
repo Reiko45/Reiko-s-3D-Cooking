@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["S  ", " L ", "  S"],
+  "key": {
+    "S": { "tag": "c:rods/wooden" },
+    "L": { "tag": "minecraft:logs" }
+  },
+  "result": { "id": "reikoscooking:roller" }
+}

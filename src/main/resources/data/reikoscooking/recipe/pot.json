@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["I I", "IDI"],
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "D": { "tag": "c:dyes/red" }
+  },
+  "result": { "id": "reikoscooking:pot" }
+}

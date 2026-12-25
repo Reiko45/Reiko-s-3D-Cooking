@@ -21,12 +21,13 @@ public abstract class PlacedToolBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
+    /** What was set down, or a new tool if a command put the block here. */
     public ItemStack tool() {
-        return tool;
+        return tool.isEmpty() ? new ItemStack(getBlockState().getBlock()) : tool;
     }
 
     public void setTool(ItemStack tool) {
-        this.tool = tool;
+        this.tool = CookingTool.replaceHarvestCrafts(tool);
         changed();
     }
 
@@ -50,7 +51,7 @@ public abstract class PlacedToolBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        tool = ItemStack.parseOptional(registries, tag.getCompound("tool"));
+        tool = CookingTool.replaceHarvestCrafts(ItemStack.parseOptional(registries, tag.getCompound("tool")));
     }
 
     @Override

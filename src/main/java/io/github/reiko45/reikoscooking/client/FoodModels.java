@@ -39,6 +39,7 @@ public final class FoodModels {
     public static final ModelResourceLocation FILLING = model("food/filling");
 
     public static final ModelResourceLocation SPOON = model("utensil/spoon");
+    public static final ModelResourceLocation WHISK = model("utensil/whisk");
     public static final ModelResourceLocation PESTLE = model("utensil/pestle");
     public static final ModelResourceLocation ROLLING_PIN = model("utensil/rolling_pin");
     /** The baking dish, as it's seen in the oven. */

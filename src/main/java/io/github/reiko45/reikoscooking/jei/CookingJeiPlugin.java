@@ -69,7 +69,7 @@ public final class CookingJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         TYPES.forEach((tool, type) -> {
-            registration.addRecipeCatalysts(type, Ingredient.of(tool.tag()).getItems());
+            registration.addRecipeCatalysts(type, tool.item());
             switch (tool) {
                 case CUTTING_BOARD -> registration.addRecipeCatalysts(type, Ingredient.of(ModTags.KNIVES).getItems());
                 case SKILLET, SAUCEPAN, POT, BAKEWARE -> registration.addRecipeCatalysts(type, ModRegistries.KITCHEN_STOVE_ITEM);

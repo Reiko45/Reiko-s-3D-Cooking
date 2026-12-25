@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" G ", "GGG"],
+  "key": {
+    "G": { "tag": "c:glass_blocks/colorless" }
+  },
+  "result": { "id": "reikoscooking:juicer" }
+}

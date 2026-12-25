@@ -42,7 +42,7 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
         pose.popPose();
     }
 
-    /** The ingredients turn with the spoon and sink into what they're becoming. */
+    /** The ingredients turn with the whisk and sink into what they're becoming. */
     private static void drawBowl(HandToolBlockEntity tool, float stroke, float work, boolean showDish, PoseStack pose, MultiBufferSource buffers,
             int light, int overlay) {
         List<ItemStack> items = tool.items();
@@ -63,7 +63,7 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
         pose.mulPose(Axis.YP.rotationDegrees(-40.0F - turned));
         pose.translate(1.6F * PIXEL, 1.0F * PIXEL, 0.0F);
         pose.mulPose(Axis.ZP.rotationDegrees(-32.0F));
-        FoodModels.draw(FoodModels.SPOON, pose, buffers, light, overlay);
+        FoodModels.draw(FoodModels.WHISK, pose, buffers, light, overlay);
     }
 
     private static void drawMortar(HandToolBlockEntity tool, float stroke, float work, boolean showDish, PoseStack pose, MultiBufferSource buffers,

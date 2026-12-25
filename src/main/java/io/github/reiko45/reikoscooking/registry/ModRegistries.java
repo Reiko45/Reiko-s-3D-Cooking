@@ -12,6 +12,7 @@ import io.github.reiko45.reikoscooking.cooking.FryingRecipe;
 import io.github.reiko45.reikoscooking.cooking.Meat;
 import io.github.reiko45.reikoscooking.cooking.SlicingRecipe;
 import io.github.reiko45.reikoscooking.cooking.StackingRecipe;
+import io.github.reiko45.reikoscooking.cooking.ToolItem;
 import io.github.reiko45.reikoscooking.cooking.VesselBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
@@ -60,23 +61,23 @@ public final class ModRegistries {
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, ReikosCooking.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ReikosCooking.MOD_ID);
 
-    // --- Blocks. The cooking tools have no items: HarvestCraft's own tools are what you place.
+    // --- Blocks
 
     /** The block that each cooking tool becomes when it's set down. */
     public static final Map<CookingTool, DeferredBlock<? extends VesselBlock>> TOOLS = new EnumMap<>(CookingTool.class);
     public static final DeferredBlock<CuttingBoardBlock> CUTTING_BOARD =
             tool(CookingTool.CUTTING_BOARD, CuttingBoardBlock::new, MapColor.WOOD, SoundType.WOOD);
-    public static final DeferredBlock<SkilletBlock> SKILLET = tool(CookingTool.SKILLET, SkilletBlock::new, MapColor.COLOR_ORANGE, SoundType.LANTERN);
+    public static final DeferredBlock<SkilletBlock> SKILLET = tool(CookingTool.SKILLET, SkilletBlock::new, MapColor.COLOR_BLACK, SoundType.LANTERN);
     public static final DeferredBlock<SimmerBlock> SAUCEPAN = tool(CookingTool.SAUCEPAN,
-            properties -> new SimmerBlock(CookingTool.SAUCEPAN, properties), MapColor.COLOR_ORANGE, SoundType.LANTERN);
+            properties -> new SimmerBlock(CookingTool.SAUCEPAN, properties), MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<SimmerBlock> POT = tool(CookingTool.POT,
-            properties -> new SimmerBlock(CookingTool.POT, properties), MapColor.COLOR_ORANGE, SoundType.LANTERN);
+            properties -> new SimmerBlock(CookingTool.POT, properties), MapColor.COLOR_RED, SoundType.LANTERN);
     public static final DeferredBlock<BakewareBlock> BAKEWARE =
-            tool(CookingTool.BAKEWARE, BakewareBlock::new, MapColor.TERRACOTTA_ORANGE, SoundType.DECORATED_POT);
+            tool(CookingTool.BAKEWARE, BakewareBlock::new, MapColor.COLOR_BLUE, SoundType.DECORATED_POT);
     public static final DeferredBlock<HandToolBlock> MIXING_BOWL = tool(CookingTool.MIXING_BOWL,
-            properties -> new HandToolBlock(CookingTool.MIXING_BOWL, properties), MapColor.WOOD, SoundType.WOOD);
+            properties -> new HandToolBlock(CookingTool.MIXING_BOWL, properties), MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<HandToolBlock> JUICER = tool(CookingTool.JUICER,
-            properties -> new HandToolBlock(CookingTool.JUICER, properties), MapColor.TERRACOTTA_ORANGE, SoundType.DECORATED_POT);
+            properties -> new HandToolBlock(CookingTool.JUICER, properties), MapColor.NONE, SoundType.GLASS);
     public static final DeferredBlock<HandToolBlock> GRINDER = tool(CookingTool.GRINDER,
             properties -> new HandToolBlock(CookingTool.GRINDER, properties), MapColor.STONE, SoundType.STONE);
     public static final DeferredBlock<HandToolBlock> ROLLER = tool(CookingTool.ROLLER,
@@ -101,6 +102,13 @@ public final class ModRegistries {
     // --- Items
 
     public static final DeferredItem<BlockItem> KITCHEN_STOVE_ITEM = ITEMS.registerSimpleBlockItem(KITCHEN_STOVE);
+    public static final Map<CookingTool, DeferredItem<ToolItem>> TOOL_ITEMS = new EnumMap<>(CookingTool.class);
+
+    static {
+        TOOLS.forEach((tool, block) -> TOOL_ITEMS.put(tool, ITEMS.registerItem(tool.getSerializedName(),
+                properties -> new ToolItem(block.get(), properties), new Item.Properties().stacksTo(1))));
+    }
+
     public static final DeferredItem<Item> KITCHEN_KNIFE = ITEMS.registerSimpleItem("kitchen_knife", new Item.Properties().durability(250));
     public static final DeferredItem<Item> SLICED_BUN = ITEMS.registerSimpleItem("sliced_bun", food(4, 0.6F));
     /** The patties that ground meats fry into. */

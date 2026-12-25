@@ -4,7 +4,8 @@ Hands-on, realistic cooking for **Minecraft 1.21.1** on **NeoForge**. It cooks t
 [Reiko's Farming](https://github.com/Reiko45/Reiko-s-farming-mod) and
 [Pam's HarvestCraft 2](https://modrinth.com/user/matrexsvigil), and needs both.
 
-Every HarvestCraft dish that's made with a cooking tool is cooked by hand, with that tool, set down in the world.
+Every HarvestCraft dish that's made with a cooking tool is cooked by hand, with a tool of this mod's own, set down in
+the world.
 
 | | |
 |---|---|
@@ -19,7 +20,7 @@ this mod needs those three as well.
 
 ## Cooking
 
-There are no menus. Set one of HarvestCraft's cooking tools down like a block, then right-click it:
+There are no menus. Set a cooking tool down like a block, then right-click it:
 
 - **with an ingredient** to add it. A tool only takes things that some dish has together.
 - **with an empty hand** to cook. While something is missing, that says what is still needed, and each click names
@@ -33,12 +34,30 @@ There are no menus. Set one of HarvestCraft's cooking tools down like a block, t
 | Cutting Board | Chop with a **Kitchen Knife** (an iron ingot over a stick), or any other mod's knife |
 | Skillet | Set it on something hot and flip the food with an empty hand, so that both sides cook. Take it out before it burns |
 | Pot, Saucepan | Set it on something hot and stir with an empty hand. If it isn't stirred for 12 seconds, it burns, and it smokes before it does |
-| Bakeware | Pick the filled dish up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
-| Mixing Bowl, Juicer, Grinder, Roller | Stir, squeeze, grind or roll with an empty hand, 4 to 6 times |
+| Baking Dish | Pick the filled dish up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
+| Mixing Bowl, Juicer, Mortar and Pestle, Rolling Pin | Whisk, squeeze, grind or roll with an empty hand, 4 to 6 times |
 
 The **Kitchen Stove** is made from a furnace with iron ingots on both sides and above, and one under each side. Fill
 it with any furnace fuel and right-click it with an empty hand to light it. Pans also cook over a lit campfire and
 over everything that Reiko's Farming's Griddle works on, but only the stove has an oven.
+
+### The tools
+
+They're modelled on real ones, and take the place of HarvestCraft's, which can't be made any more:
+
+| Tool | Looks like | Made from |
+|---|---|---|
+| Cutting Board | Strips of maple, cherry and walnut, with a groove for the juice | `PPS`: planks (P) and a stick (S) |
+| Skillet | Black cast iron | `II` over `IN`: iron ingots (I) and an iron nugget (N) |
+| Saucepan | Stainless steel with a riveted handle | `NII` over an iron ingot in the middle |
+| Pot | Red enamelled iron, cream inside | `I I` over `IDI`: iron ingots and red dye (D) |
+| Baking Dish | Blue glazed stoneware | `BDB` over `BBB`: bricks (B) and blue dye (D) |
+| Mixing Bowl | Stainless steel, with a balloon whisk | `NSN` over an iron ingot in the middle |
+| Juicer | Pressed glass | A glass block over a row of three |
+| Mortar and Pestle | Speckled granite | A stick in the top left corner, `A A` below it, then an andesite (A) in the middle |
+| Rolling Pin | Beech, on a silicone baking mat | A log between two sticks, from top left to bottom right |
+
+HarvestCraft's own tools that are already in a world still work. Set one down and it becomes this mod's.
 
 With [Just Enough Items](https://modrinth.com/mod/jei) installed, each tool has a page with everything it makes.
 
@@ -54,7 +73,7 @@ Burgers and sandwiches with ground meat are put together by hand:
 
 ### 3D food
 
-Every item in HarvestCraft has an original 3D model in place of its flat picture: the food and cooking tools, the crops,
+Every item in HarvestCraft has an original 3D model in place of its flat picture: the food, the crops,
 fruit and nuts, the seeds (paper packets with a picture of the crop on the front) and the saplings.
 
 Plants in the world are 3D too. Crops grow through four looks, from a sprout to a ripe plant; fruit on the trees starts as
