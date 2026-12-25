@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/pot"},"facing=east":{"model":"reikoscooking:block/pot","y":90},"facing=south":{"model":"reikoscooking:block/pot","y":180},"facing=west":{"model":"reikoscooking:block/pot","y":270}}}

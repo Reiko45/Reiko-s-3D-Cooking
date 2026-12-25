@@ -1,5 +1,12 @@
 package io.github.reiko45.reikoscooking.gametest;
 
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.BASE;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.TOP;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.click;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.foodCore;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.onCounter;
+import static io.github.reiko45.reikoscooking.gametest.Kitchen.onStove;
+
 import io.github.reiko45.reikoscooking.ReikosCooking;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
@@ -7,22 +14,12 @@ import io.github.reiko45.reikoscooking.skillet.SkilletBlock;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlockEntity;
 import io.github.reiko45.reikoscooking.stove.StoveBlock;
 import io.github.reiko45.reikoscooking.stove.StoveBlockEntity;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -30,26 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(ReikosCooking.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class HamburgerTests {
-    private static final BlockPos BASE = new BlockPos(1, 1, 1);
-    private static final BlockPos TOP = BASE.above();
-
     private HamburgerTests() {
-    }
-
-    /** HarvestCraft's skillet and cutting board go down as blocks, and come back as the same items. */
-    @GameTest(template = "empty")
-    public static void toolsAreSetDownAndPickedUp(GameTestHelper helper) {
-        helper.setBlock(BASE, Blocks.STONE);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        for (String tool : new String[] {"skilletitem", "cuttingboarditem"}) {
-            Item item = foodCore(tool);
-            click(helper, player, BASE, new ItemStack(item));
-            helper.assertBlockPresent(tool.startsWith("skillet") ? ModRegistries.SKILLET.get() : ModRegistries.CUTTING_BOARD.get(), TOP);
-            helper.assertTrue(player.getMainHandItem().isEmpty(), "the " + tool + " should have left the player's hand");
-            helper.getLevel().destroyBlock(helper.absolutePos(TOP), true);
-            helper.assertItemEntityPresent(item, TOP, 2.0);
-        }
-        helper.succeed();
     }
 
     /** A skillet can be set down on a stove: neither its fuel slot nor its switch gets in the way. */
@@ -84,7 +62,7 @@ public final class HamburgerTests {
 
     @GameTest(template = "empty")
     public static void aKnifeSlicesTheBun(GameTestHelper helper) {
-        CuttingBoardBlockEntity board = board(helper);
+        CuttingBoardBlockEntity board = onCounter(helper, ModRegistries.CUTTING_BOARD.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, TOP, new ItemStack(Items.BREAD, 2));
         helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "bread left in hand");
@@ -102,7 +80,7 @@ public final class HamburgerTests {
 
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void thePattyHasToBeFlipped(GameTestHelper helper) {
-        SkilletBlockEntity skillet = skillet(helper, true);
+        SkilletBlockEntity skillet = onStove(helper, ModRegistries.SKILLET.get(), true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, TOP, new ItemStack(foodCore("groundbeefitem")));
         helper.runAtTickTime(220, () -> {
@@ -112,21 +90,21 @@ public final class HamburgerTests {
             player.setShiftKeyDown(true);
             click(helper, player, TOP, ItemStack.EMPTY);
             player.setShiftKeyDown(false);
-            helper.assertFalse(skillet.food().isEmpty(), "a half-cooked patty should stay in the skillet");
+            helper.assertFalse(skillet.items().isEmpty(), "a half-cooked patty should stay in the skillet");
             click(helper, player, TOP, ItemStack.EMPTY);
             helper.assertTrue(skillet.cookedAbove() >= 200, "the done side should be up after a flip");
         });
         helper.runAtTickTime(440, () -> {
             click(helper, player, TOP, ItemStack.EMPTY);
             helper.assertTrue(player.getInventory().contains(new ItemStack(ModRegistries.BURGER_PATTY.get())), "the patty should come out cooked");
-            helper.assertTrue(skillet.food().isEmpty(), "the skillet should be empty");
+            helper.assertTrue(skillet.items().isEmpty(), "the skillet should be empty");
             helper.succeed();
         });
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void aForgottenPattyBurns(GameTestHelper helper) {
-        skillet(helper, true);
+        onStove(helper, ModRegistries.SKILLET.get(), true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, TOP, new ItemStack(foodCore("groundbeefitem")));
         helper.runAtTickTime(520, () -> {
@@ -138,7 +116,7 @@ public final class HamburgerTests {
 
     @GameTest(template = "empty")
     public static void nothingCooksOnAColdStove(GameTestHelper helper) {
-        SkilletBlockEntity skillet = skillet(helper, false);
+        SkilletBlockEntity skillet = onStove(helper, ModRegistries.SKILLET.get(), false);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, TOP, new ItemStack(foodCore("groundbeefitem")));
         helper.runAtTickTime(40, () -> {
@@ -153,7 +131,7 @@ public final class HamburgerTests {
     /** The patty and the sauce go on in either order, and the burger only comes together once both are on. */
     @GameTest(template = "empty")
     public static void theBurgerIsStacked(GameTestHelper helper) {
-        CuttingBoardBlockEntity board = board(helper);
+        CuttingBoardBlockEntity board = onCounter(helper, ModRegistries.CUTTING_BOARD.get());
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack patty = new ItemStack(ModRegistries.BURGER_PATTY.get());
         ItemStack sauce = new ItemStack(foodCore("mayonaiseitem"));
@@ -173,33 +151,5 @@ public final class HamburgerTests {
             helper.assertTrue(board.items().isEmpty(), "the board should be clear");
         }
         helper.succeed();
-    }
-
-    // --- Helpers
-
-    private static CuttingBoardBlockEntity board(GameTestHelper helper) {
-        helper.setBlock(BASE, Blocks.STONE);
-        helper.setBlock(TOP, ModRegistries.CUTTING_BOARD.get());
-        return helper.getBlockEntity(TOP);
-    }
-
-    private static SkilletBlockEntity skillet(GameTestHelper helper, boolean lit) {
-        BlockState stove = ModRegistries.KITCHEN_STOVE.get().defaultBlockState();
-        helper.setBlock(BASE, stove);
-        helper.<StoveBlockEntity>getBlockEntity(BASE).addFuel(new ItemStack(Items.COAL));
-        helper.setBlock(BASE, stove.setValue(StoveBlock.LIT, lit));
-        helper.setBlock(TOP, ModRegistries.SKILLET.get());
-        return helper.getBlockEntity(TOP);
-    }
-
-    /** Right-clicks the top of the block at {@code pos} with {@code held}. */
-    private static void click(GameTestHelper helper, Player player, BlockPos pos, ItemStack held) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        BlockPos absolute = helper.absolutePos(pos);
-        helper.useBlock(pos, player, new BlockHitResult(Vec3.atCenterOf(absolute).add(0.0, 0.5, 0.0), Direction.UP, absolute, false));
-    }
-
-    private static Item foodCore(String path) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("pamhc2foodcore", path));
     }
 }

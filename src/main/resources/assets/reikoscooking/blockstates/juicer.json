@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/juicer"},"facing=east":{"model":"reikoscooking:block/juicer","y":90},"facing=south":{"model":"reikoscooking:block/juicer","y":180},"facing=west":{"model":"reikoscooking:block/juicer","y":270}}}

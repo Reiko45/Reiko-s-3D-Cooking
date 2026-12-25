@@ -1,0 +1,46 @@
+package io.github.reiko45.reikoscooking.client;
+
+import static io.github.reiko45.reikoscooking.client.FoodModels.PIXEL;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import io.github.reiko45.reikoscooking.bakeware.PanContents;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
+import io.github.reiko45.reikoscooking.stove.StoveBlock;
+import io.github.reiko45.reikoscooking.stove.StoveBlockEntity;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.item.ItemStack;
+
+/** Draws the baking dish in a stove's oven, behind the window in its door. */
+public class StoveRenderer implements BlockEntityRenderer<StoveBlockEntity> {
+    /** The bottom of the oven. */
+    private static final float OVEN_FLOOR = 6.05F * PIXEL;
+
+    public StoveRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @Override
+    public void render(StoveBlockEntity stove, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        ItemStack pan = stove.pan();
+        if (pan.isEmpty()) {
+            return;
+        }
+        PanContents contents = pan.getOrDefault(ModRegistries.PAN_CONTENTS, PanContents.EMPTY);
+        int inOven = stove.getBlockState().getValue(StoveBlock.LIT) ? LightTexture.pack(13, 0) : light;
+        // Clients don't hear about every tick, but do hear when it's done and when it's burnt.
+        ItemStack dish = stove.getLevel() == null ? ItemStack.EMPTY : contents.bakedFor(stove.baked(), stove.getLevel()).dishStack();
+        pose.pushPose();
+        FoodModels.center(pose, stove.getBlockState());
+        pose.translate(0.0F, OVEN_FLOOR, -2.0F * PIXEL);
+        pose.scale(0.6F, 0.6F, 0.6F);
+        FoodModels.draw(FoodModels.BAKEWARE, pose, buffers, inOven, overlay);
+        // Tipped towards the window, or the walls of the dish would hide it.
+        pose.translate(0.0F, 1.2F * PIXEL, 0.0F);
+        pose.mulPose(Axis.XP.rotationDegrees(-14.0F));
+        BakewareRenderer.drawContents(contents.itemList(), dish, stove.baked(), pose, buffers, inOven, overlay);
+        pose.popPose();
+    }
+}

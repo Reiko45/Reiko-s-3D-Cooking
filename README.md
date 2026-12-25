@@ -4,7 +4,7 @@ Hands-on, realistic cooking for **Minecraft 1.21.1** on **NeoForge**. It cooks t
 [Reiko's Farming](https://github.com/Reiko45/Reiko-s-farming-mod) and
 [Pam's HarvestCraft 2](https://modrinth.com/user/matrexsvigil), and needs both.
 
-The mod is at an early stage. One dish, HarvestCraft's Basic Hamburger, can be cooked from start to finish.
+Every HarvestCraft dish that's made with a cooking tool is cooked by hand, with that tool, set down in the world.
 
 | | |
 |---|---|
@@ -17,35 +17,64 @@ The mod is at an early stage. One dish, HarvestCraft's Basic Hamburger, can be c
 Reiko's Farming itself needs Reiko's Car Mod, Reiko's Economy Mod and BuildCraft Reborn, so a game with
 this mod needs those three as well.
 
-## Cooking a hamburger
+## Cooking
 
-There are no menus: everything happens in the world, with right-clicks.
+There are no menus. Set one of HarvestCraft's cooking tools down like a block, then right-click it:
 
-1. Set HarvestCraft's **Cutting Board** down on a counter. Lay any bread on it and cut it three times with a
-   **Kitchen Knife** (an iron ingot over a stick) to get a Sliced Bun. It can stay on the board.
-2. Place a **Kitchen Stove** (a furnace with iron ingots on both sides and above, and one under each side), fill it with any furnace
-   fuel, and right-click it with an empty hand to light it.
-3. Set HarvestCraft's **Skillet** down on the stove and lay Ground Beef in it. Only the side on the metal cooks.
-   Right-click with an empty hand to flip it. Each side is done after 10 seconds, starts to smoke after about
-   17, and burns after 25.
-4. Once both sides are done, right-click to take the Burger Patty out. If either side burnt, it's Burnt Food.
-5. Put the patty and any condiment on the Sliced Bun, in either order. Right-click with an empty hand to close
-   the burger, and once more to pick it up.
+- **with an ingredient** to add it. A tool only takes things that some dish has together.
+- **with an empty hand** to cook. While something is missing, that says what is still needed, and each click names
+  another dish.
+- **with an empty hand** once more to take the finished dish.
+- **with an empty hand while sneaking** to take the last ingredient back. If the ingredients make more than one
+  dish, that first switches between those.
 
-Sneak and right-click with an empty hand to take the top layer off a board, or raw food out of a skillet. The
-skillet also cooks over a lit campfire and over everything that Reiko's Farming's Griddle works on.
+| Tool | What to do once everything is in |
+|---|---|
+| Cutting Board | Chop with a **Kitchen Knife** (an iron ingot over a stick), or any other mod's knife |
+| Skillet | Set it on something hot and flip the food with an empty hand, so that both sides cook. Take it out before it burns |
+| Pot, Saucepan | Set it on something hot and stir with an empty hand. If it isn't stirred for 12 seconds, it burns, and it smokes before it does |
+| Bakeware | Pick the filled dish up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
+| Mixing Bowl, Juicer, Grinder, Roller | Stir, squeeze, grind or roll with an empty hand, 4 to 6 times |
 
-What can be cooked is set by three recipe types that data packs can add to: `reikoscooking:slicing`,
-`reikoscooking:frying` and `reikoscooking:stacking`. The files in `src/main/resources/data/reikoscooking/recipe/`
-are examples.
+The **Kitchen Stove** is made from a furnace with iron ingots on both sides and above, and one under each side. Fill
+it with any furnace fuel and right-click it with an empty hand to light it. Pans also cook over a lit campfire and
+over everything that Reiko's Farming's Griddle works on, but only the stove has an oven.
+
+With [Just Enough Items](https://modrinth.com/mod/jei) installed, each tool has a page with everything it makes.
+
+### Burgers
+
+Burgers and sandwiches with ground meat are put together by hand:
+
+1. Lay any bread on the Cutting Board and cut it three times to get a Sliced Bun. It can stay on the board.
+2. Lay ground meat in a hot Skillet. Each side is done after 10 seconds, starts to smoke after about 17, and burns
+   after 25. Raw pork and beef fry the same way, for burgers with bacon or steak.
+3. Put the patty and everything else on the Sliced Bun, in any order. Right-click with an empty hand to close the
+   burger, and once more to pick it up.
+
+### For data packs
+
+HarvestCraft's crafting recipes with a cooking tool, and those of Reiko's Farming, are turned into recipes of the type
+`reikoscooking:dish` when the world loads. Data packs can add more of those, and of `reikoscooking:slicing`,
+`reikoscooking:frying` and `reikoscooking:stacking`. The files in `src/main/resources/data/reikoscooking/recipe/` are
+examples of the last three. A dish looks like this:
+
+```json
+{
+  "type": "reikoscooking:dish",
+  "tool": "pot",
+  "ingredients": [{ "tag": "c:crops/carrot" }, { "item": "minecraft:potato" }],
+  "result": { "id": "minecraft:rabbit_stew" }
+}
+```
+
+The tools are `cutting_board`, `skillet`, `saucepan`, `pot`, `bakeware`, `mixing_bowl`, `juicer`, `grinder` and `roller`.
 
 ## The crafting grid
 
-A HarvestCraft dish leaves the crafting grid once this mod has a recipe that makes it by hand. All other dishes
-stay in the grid, so everything can always be made.
-
-To put every dish back in the crafting grid, set `craftingGridCooking = true` in
-`config/reikoscooking-common.toml` or in the mod's Config screen, then reopen the world or run `/reload`.
+Dishes that are cooked by hand can't be made in the crafting grid. To put them back there as well, set
+`craftingGridCooking = true` in `config/reikoscooking-common.toml` or in the mod's Config screen, then reopen the
+world or run `/reload`.
 
 ## Building
 

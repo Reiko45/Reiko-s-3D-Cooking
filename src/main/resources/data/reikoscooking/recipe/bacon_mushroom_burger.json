@@ -1,0 +1,11 @@
+{
+  "type": "reikoscooking:stacking",
+  "base": { "item": "reikoscooking:sliced_bun" },
+  "layers": [
+    { "item": "reikoscooking:burger_patty" },
+    { "tag": "c:cookedpork" },
+    { "tag": "c:mushrooms" },
+    { "tag": "c:condiments" }
+  ],
+  "result": { "id": "pamhc2foodextended:baconmushroomburgeritem" }
+}

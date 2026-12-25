@@ -8,7 +8,7 @@ public final class Config {
 
     public static final ModConfigSpec.BooleanValue CRAFTING_GRID_COOKING = BUILDER
             .comment("Let players make Pam's HarvestCraft 2 dishes in the crafting grid again.",
-                    "When false, every dish that this mod can cook by hand leaves the crafting grid. Other dishes stay in it.",
+                    "They can always be cooked by hand. When false, that's the only way.",
                     "Reopen the world or run /reload after changing this.")
             .define("craftingGridCooking", false);
 

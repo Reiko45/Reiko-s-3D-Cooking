@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/grinder"},"facing=east":{"model":"reikoscooking:block/grinder","y":90},"facing=south":{"model":"reikoscooking:block/grinder","y":180},"facing=west":{"model":"reikoscooking:block/grinder","y":270}}}

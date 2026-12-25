@@ -9,14 +9,18 @@ import net.minecraft.world.level.block.Block;
 
 /** The tags the mod's code reads. */
 public final class ModTags {
-    /** What a skillet cooks over. Blocks that can be lit only count while they are. */
-    public static final TagKey<Block> SKILLET_HEAT_SOURCES = TagKey.create(Registries.BLOCK, ReikosCooking.id("skillet_heat_sources"));
-    /** Ground beef, which lies in a skillet as a patty. */
-    public static final TagKey<Item> GROUND_BEEF = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath("c", "groundmeats/groundbeef"));
+    /** What pans cook over. Blocks that can be lit only count while they are. */
+    public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, ReikosCooking.id("heat_sources"));
+    /** What chops on a cutting board. */
+    public static final TagKey<Item> KNIVES = common("tools/knife");
     /** Sauces, which are spread on as a layer. */
-    public static final TagKey<Item> CONDIMENTS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "condiments"));
+    public static final TagKey<Item> CONDIMENTS = common("condiments");
 
     private ModTags() {
+    }
+
+    /** One of the item tags that mods share. */
+    public static TagKey<Item> common(String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
     }
 }

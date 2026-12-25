@@ -1,0 +1,7 @@
+{
+  "type": "reikoscooking:frying",
+  "ingredient": { "item": "minecraft:mutton" },
+  "side_time": 200,
+  "burn_time": 500,
+  "result": { "id": "minecraft:cooked_mutton" }
+}

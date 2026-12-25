@@ -1,0 +1,12 @@
+{
+  "type": "reikoscooking:stacking",
+  "base": { "item": "reikoscooking:sliced_bun" },
+  "layers": [
+    { "item": "reikoscooking:burger_patty" },
+    { "tag": "c:crops/lettuce" },
+    { "tag": "c:crops/onion" },
+    { "tag": "c:condiments/relish" },
+    { "tag": "c:condiments" }
+  ],
+  "result": { "id": "pamhc2foodextended:mcpamitem" }
+}

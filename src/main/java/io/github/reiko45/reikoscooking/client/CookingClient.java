@@ -1,11 +1,19 @@
 package io.github.reiko45.reikoscooking.client;
 
+import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
+import io.github.reiko45.reikoscooking.cooking.DishBook;
+import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -17,19 +25,33 @@ public final class CookingClient {
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(FoodModels::register);
         modEventBus.addListener(CookingClient::registerRenderers);
+        modEventBus.addListener((ModelEvent.BakingCompleted event) -> FoodColors.forget());
         NeoForge.EVENT_BUS.addListener(CookingClient::addToolHints);
+        NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent event) -> DishBook.reopen());
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModRegistries.CUTTING_BOARD_BLOCK_ENTITY.get(), CuttingBoardRenderer::new);
         event.registerBlockEntityRenderer(ModRegistries.SKILLET_BLOCK_ENTITY.get(), SkilletRenderer::new);
+        event.registerBlockEntityRenderer(ModRegistries.SIMMER_BLOCK_ENTITY.get(), SimmerRenderer::new);
+        event.registerBlockEntityRenderer(ModRegistries.HAND_TOOL_BLOCK_ENTITY.get(), HandToolRenderer::new);
+        event.registerBlockEntityRenderer(ModRegistries.BAKEWARE_BLOCK_ENTITY.get(), BakewareRenderer::new);
+        event.registerBlockEntityRenderer(ModRegistries.STOVE_BLOCK_ENTITY.get(), StoveRenderer::new);
     }
 
     private static void addToolHints(ItemTooltipEvent event) {
-        if (event.getItemStack().is(CookingTool.CUTTING_BOARD.tag())) {
-            event.getToolTip().add(Component.translatable("block.reikoscooking.cutting_board.hint").withStyle(ChatFormatting.GRAY));
-        } else if (event.getItemStack().is(CookingTool.SKILLET.tag())) {
-            event.getToolTip().add(Component.translatable("block.reikoscooking.skillet.hint").withStyle(ChatFormatting.GRAY));
+        ItemStack stack = event.getItemStack();
+        if (!ToolPlacing.isPlaceable(stack)) {
+            return;
+        }
+        CookingTool.of(stack).ifPresent(tool -> event.getToolTip().add(
+                Component.translatable("block.reikoscooking." + tool.getSerializedName() + ".hint").withStyle(ChatFormatting.GRAY)));
+        PanContents contents = stack.get(ModRegistries.PAN_CONTENTS);
+        if (contents != null) {
+            ItemStack dish = contents.dishStack();
+            List<ItemStack> inside = dish.isEmpty() ? contents.itemList() : List.of(dish);
+            event.getToolTip().add(Component.translatable("block.reikoscooking.bakeware.holds",
+                    ComponentUtils.formatList(inside, ItemStack::getHoverName)).withStyle(ChatFormatting.GOLD));
         }
     }
 }

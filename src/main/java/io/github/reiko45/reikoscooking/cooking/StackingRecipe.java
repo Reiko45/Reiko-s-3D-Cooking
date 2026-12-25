@@ -3,7 +3,6 @@ package io.github.reiko45.reikoscooking.cooking;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.HolderLookup;
@@ -14,28 +13,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /** A dish stacked by hand on a cutting board: the base goes down first, then the layers, in any order. */
-public record StackingRecipe(Ingredient base, List<Ingredient> layers, ItemStack result) implements Recipe<StackingRecipe.Stack> {
-    /** What is on the board, from the bottom up. */
-    public record Stack(List<ItemStack> items) implements RecipeInput {
-        @Override
-        public ItemStack getItem(int index) {
-            return items.get(index);
-        }
-
-        @Override
-        public int size() {
-            return items.size();
-        }
-    }
-
+public record StackingRecipe(Ingredient base, List<Ingredient> layers, ItemStack result) implements Recipe<FoodInput> {
     @Override
-    public boolean matches(Stack stack, Level level) {
+    public boolean matches(FoodInput stack, Level level) {
         return missing(stack.items()).filter(List::isEmpty).isPresent();
     }
 
@@ -44,29 +29,11 @@ public record StackingRecipe(Ingredient base, List<Ingredient> layers, ItemStack
         if (items.isEmpty() || !base.test(items.getFirst())) {
             return Optional.empty();
         }
-        return without(layers, items.subList(1, items.size()));
-    }
-
-    /** {@code wanted} without one ingredient for each of {@code items}, or nothing if some item has no ingredient to itself. */
-    private static Optional<List<Ingredient>> without(List<Ingredient> wanted, List<ItemStack> items) {
-        if (items.isEmpty()) {
-            return Optional.of(wanted);
-        }
-        for (int i = 0; i < wanted.size(); i++) {
-            if (wanted.get(i).test(items.getFirst())) {
-                List<Ingredient> rest = new ArrayList<>(wanted);
-                rest.remove(i);
-                Optional<List<Ingredient>> found = without(rest, items.subList(1, items.size()));
-                if (found.isPresent()) {
-                    return found;
-                }
-            }
-        }
-        return Optional.empty();
+        return Ingredients.missing(layers, items.subList(1, items.size()));
     }
 
     @Override
-    public ItemStack assemble(Stack stack, HolderLookup.Provider registries) {
+    public ItemStack assemble(FoodInput stack, HolderLookup.Provider registries) {
         return result.copy();
     }
 

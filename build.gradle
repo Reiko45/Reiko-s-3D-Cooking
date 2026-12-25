@@ -116,6 +116,10 @@ dependencies {
     localRuntime "reikosfarming.libs:reikoeconomy:${reikoeconomy_version}@jar"
     localRuntime "reikosfarming.libs:buildcraftreborn:${buildcraftreborn_version}@jar"
 
+    // Optional: shows what each cooking tool makes.
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    localRuntime "maven.modrinth:jei:${jei_version}"
+
     // HarvestCraft's dishes are reached through its recipes and the shared "c:" item tags, never its classes.
     localRuntime "maven.modrinth:pams-harvestcraft-2-food-core:${hc2_foodcore_version}"
     localRuntime "maven.modrinth:pams-harvestcraft-2-crops:${hc2_crops_version}"

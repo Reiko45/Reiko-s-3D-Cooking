@@ -1,6 +1,5 @@
 package io.github.reiko45.reikoscooking.skillet;
 
-import io.github.reiko45.reikoscooking.cooking.FryingRecipe;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
@@ -8,7 +7,7 @@ import net.minecraft.network.chat.Component;
 public enum Doneness {
     RAW, BROWNING, DONE, DARK, BURNT;
 
-    public static Doneness of(int cooked, FryingRecipe recipe) {
+    public static Doneness of(int cooked, Frying recipe) {
         if (cooked >= recipe.burnTime()) {
             return BURNT;
         }

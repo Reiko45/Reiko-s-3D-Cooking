@@ -1,0 +1,7 @@
+{
+  "type": "reikoscooking:frying",
+  "ingredient": { "tag": "c:groundmeats/groundrabbit" },
+  "side_time": 200,
+  "burn_time": 500,
+  "result": { "id": "reikoscooking:rabbit_patty" }
+}

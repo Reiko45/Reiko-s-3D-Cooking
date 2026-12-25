@@ -1,6 +1,7 @@
 package io.github.reiko45.reikoscooking;
 
 import com.mojang.logging.LogUtils;
+import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.HandCooking;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
@@ -10,6 +11,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import org.slf4j.Logger;
 
 /** Entry point for Reiko's 3D Cooking. */
@@ -24,6 +26,7 @@ public final class ReikosCooking {
         ModRegistries.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(HandCooking::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ToolPlacing::onUseItemOnBlock);
+        NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> DishBook.reopen());
     }
 
     /** An ID in this mod's namespace. */

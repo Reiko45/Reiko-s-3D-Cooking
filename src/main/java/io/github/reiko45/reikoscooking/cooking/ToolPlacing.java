@@ -4,8 +4,10 @@ import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -18,8 +20,10 @@ import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 
-/** Lets players set HarvestCraft's cutting board and skillet down like blocks. */
+/** Lets players set HarvestCraft's cooking tools down like blocks. */
 public final class ToolPlacing {
+    private static final int PICK_UP_COOLDOWN = 10;
+
     private ToolPlacing() {
     }
 
@@ -28,17 +32,22 @@ public final class ToolPlacing {
         return blockFor(stack) != null;
     }
 
+    /** Puts a tool that was just picked up in the player's empty hand. It can't be set down for a moment, or holding the button would do that. */
+    public static void pickUp(Player player, ItemStack tool) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        player.getCooldowns().addCooldown(tool.getItem(), PICK_UP_COOLDOWN);
+    }
+
     private static Block blockFor(ItemStack stack) {
-        if (stack.is(CookingTool.CUTTING_BOARD.tag())) {
-            return ModRegistries.CUTTING_BOARD.get();
-        }
-        return stack.is(CookingTool.SKILLET.tag()) ? ModRegistries.SKILLET.get() : null;
+        // Another mod's tool may be a block already.
+        return stack.getItem() instanceof BlockItem ? null : CookingTool.of(stack).map(tool -> ModRegistries.TOOLS.get(tool).get()).orElse(null);
     }
 
     /** Runs when the block that was clicked had no use for the item, just before the item's own use. */
     public static void onUseItemOnBlock(UseItemOnBlockEvent event) {
         Player player = event.getPlayer();
-        if (event.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK || player == null || !player.mayBuild()) {
+        if (event.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK || player == null || !player.mayBuild()
+                || player.getCooldowns().isOnCooldown(event.getItemStack().getItem())) {
             return;
         }
         Block block = blockFor(event.getItemStack());

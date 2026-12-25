@@ -1,16 +1,31 @@
 package io.github.reiko45.reikoscooking.registry;
 
 import io.github.reiko45.reikoscooking.ReikosCooking;
+import io.github.reiko45.reikoscooking.bakeware.BakewareBlock;
+import io.github.reiko45.reikoscooking.bakeware.BakewareBlockEntity;
+import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlock;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
+import io.github.reiko45.reikoscooking.cooking.DishRecipe;
 import io.github.reiko45.reikoscooking.cooking.FryingRecipe;
+import io.github.reiko45.reikoscooking.cooking.Meat;
 import io.github.reiko45.reikoscooking.cooking.SlicingRecipe;
 import io.github.reiko45.reikoscooking.cooking.StackingRecipe;
+import io.github.reiko45.reikoscooking.cooking.VesselBlock;
+import io.github.reiko45.reikoscooking.handtool.HandToolBlock;
+import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
+import io.github.reiko45.reikoscooking.simmer.SimmerBlock;
+import io.github.reiko45.reikoscooking.simmer.SimmerBlockEntity;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlock;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlockEntity;
 import io.github.reiko45.reikoscooking.stove.StoveBlock;
 import io.github.reiko45.reikoscooking.stove.StoveBlockEntity;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
@@ -28,6 +43,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -37,19 +53,34 @@ public final class ModRegistries {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ReikosCooking.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ReikosCooking.MOD_ID);
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ReikosCooking.MOD_ID);
     private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ReikosCooking.MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, ReikosCooking.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ReikosCooking.MOD_ID);
 
-    // --- Blocks. The cutting board and the skillet have no items: HarvestCraft's own tools are what you place.
+    // --- Blocks. The cooking tools have no items: HarvestCraft's own tools are what you place.
 
-    public static final DeferredBlock<CuttingBoardBlock> CUTTING_BOARD = BLOCKS.registerBlock("cutting_board", CuttingBoardBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable()
-                    .pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<SkilletBlock> SKILLET = BLOCKS.registerBlock("skillet", SkilletBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5F).sound(SoundType.LANTERN).noOcclusion().noLootTable()
-                    .pushReaction(PushReaction.DESTROY));
+    /** The block that each cooking tool becomes when it's set down. */
+    public static final Map<CookingTool, DeferredBlock<? extends VesselBlock>> TOOLS = new EnumMap<>(CookingTool.class);
+    public static final DeferredBlock<CuttingBoardBlock> CUTTING_BOARD =
+            tool(CookingTool.CUTTING_BOARD, CuttingBoardBlock::new, MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<SkilletBlock> SKILLET = tool(CookingTool.SKILLET, SkilletBlock::new, MapColor.COLOR_ORANGE, SoundType.LANTERN);
+    public static final DeferredBlock<SimmerBlock> SAUCEPAN = tool(CookingTool.SAUCEPAN,
+            properties -> new SimmerBlock(CookingTool.SAUCEPAN, properties), MapColor.COLOR_ORANGE, SoundType.LANTERN);
+    public static final DeferredBlock<SimmerBlock> POT = tool(CookingTool.POT,
+            properties -> new SimmerBlock(CookingTool.POT, properties), MapColor.COLOR_ORANGE, SoundType.LANTERN);
+    public static final DeferredBlock<BakewareBlock> BAKEWARE =
+            tool(CookingTool.BAKEWARE, BakewareBlock::new, MapColor.TERRACOTTA_ORANGE, SoundType.DECORATED_POT);
+    public static final DeferredBlock<HandToolBlock> MIXING_BOWL = tool(CookingTool.MIXING_BOWL,
+            properties -> new HandToolBlock(CookingTool.MIXING_BOWL, properties), MapColor.WOOD, SoundType.WOOD);
+    public static final DeferredBlock<HandToolBlock> JUICER = tool(CookingTool.JUICER,
+            properties -> new HandToolBlock(CookingTool.JUICER, properties), MapColor.TERRACOTTA_ORANGE, SoundType.DECORATED_POT);
+    public static final DeferredBlock<HandToolBlock> GRINDER = tool(CookingTool.GRINDER,
+            properties -> new HandToolBlock(CookingTool.GRINDER, properties), MapColor.STONE, SoundType.STONE);
+    public static final DeferredBlock<HandToolBlock> ROLLER = tool(CookingTool.ROLLER,
+            properties -> new HandToolBlock(CookingTool.ROLLER, properties), MapColor.WOOL, SoundType.WOOL);
     public static final DeferredBlock<StoveBlock> KITCHEN_STOVE = BLOCKS.registerBlock("kitchen_stove", StoveBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .noOcclusion().lightLevel(state -> state.getValue(StoveBlock.LIT) ? 9 : 0));
@@ -58,6 +89,12 @@ public final class ModRegistries {
             () -> BlockEntityType.Builder.of(CuttingBoardBlockEntity::new, CUTTING_BOARD.get()).build(null));
     public static final Supplier<BlockEntityType<SkilletBlockEntity>> SKILLET_BLOCK_ENTITY = BLOCK_ENTITIES.register("skillet",
             () -> BlockEntityType.Builder.of(SkilletBlockEntity::new, SKILLET.get()).build(null));
+    public static final Supplier<BlockEntityType<SimmerBlockEntity>> SIMMER_BLOCK_ENTITY = BLOCK_ENTITIES.register("simmer",
+            () -> BlockEntityType.Builder.of(SimmerBlockEntity::new, SAUCEPAN.get(), POT.get()).build(null));
+    public static final Supplier<BlockEntityType<BakewareBlockEntity>> BAKEWARE_BLOCK_ENTITY = BLOCK_ENTITIES.register("bakeware",
+            () -> BlockEntityType.Builder.of(BakewareBlockEntity::new, BAKEWARE.get()).build(null));
+    public static final Supplier<BlockEntityType<HandToolBlockEntity>> HAND_TOOL_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_tool",
+            () -> BlockEntityType.Builder.of(HandToolBlockEntity::new, MIXING_BOWL.get(), JUICER.get(), GRINDER.get(), ROLLER.get()).build(null));
     public static final Supplier<BlockEntityType<StoveBlockEntity>> STOVE_BLOCK_ENTITY = BLOCK_ENTITIES.register("kitchen_stove",
             () -> BlockEntityType.Builder.of(StoveBlockEntity::new, KITCHEN_STOVE.get()).build(null));
 
@@ -66,18 +103,36 @@ public final class ModRegistries {
     public static final DeferredItem<BlockItem> KITCHEN_STOVE_ITEM = ITEMS.registerSimpleBlockItem(KITCHEN_STOVE);
     public static final DeferredItem<Item> KITCHEN_KNIFE = ITEMS.registerSimpleItem("kitchen_knife", new Item.Properties().durability(250));
     public static final DeferredItem<Item> SLICED_BUN = ITEMS.registerSimpleItem("sliced_bun", food(4, 0.6F));
-    public static final DeferredItem<Item> BURGER_PATTY = ITEMS.registerSimpleItem("burger_patty", food(6, 0.7F));
-    /** What anything left too long in a skillet turns into. */
+    /** The patties that ground meats fry into. */
+    public static final Map<Meat, DeferredItem<Item>> PATTIES = new EnumMap<>(Meat.class);
+    public static final DeferredItem<Item> BURGER_PATTY = patty(Meat.BEEF, "burger_patty");
+
+    static {
+        for (Meat meat : Meat.values()) {
+            if (meat != Meat.BEEF) {
+                patty(meat, meat.getSerializedName() + "_patty");
+            }
+        }
+    }
+
+    /** What anything left on the heat too long turns into. */
     public static final DeferredItem<Item> BURNT_FOOD = ITEMS.registerSimpleItem("burnt_food", food(1, 0.1F));
+
+    /** What's in a baking dish that's being carried. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PanContents>> PAN_CONTENTS = COMPONENTS.registerComponentType(
+            "pan_contents", builder -> builder.persistent(PanContents.CODEC).networkSynchronized(PanContents.STREAM_CODEC));
 
     // --- Recipe types
 
     public static final Supplier<RecipeType<SlicingRecipe>> SLICING = recipeType("slicing");
     public static final Supplier<RecipeType<FryingRecipe>> FRYING = recipeType("frying");
     public static final Supplier<RecipeType<StackingRecipe>> STACKING = recipeType("stacking");
+    public static final Supplier<RecipeType<DishRecipe>> DISH = recipeType("dish");
     public static final Supplier<RecipeSerializer<?>> SLICING_SERIALIZER = RECIPE_SERIALIZERS.register("slicing", SlicingRecipe.Serializer::new);
     public static final Supplier<RecipeSerializer<?>> FRYING_SERIALIZER = RECIPE_SERIALIZERS.register("frying", FryingRecipe.Serializer::new);
     public static final Supplier<RecipeSerializer<?>> STACKING_SERIALIZER = RECIPE_SERIALIZERS.register("stacking", StackingRecipe.Serializer::new);
+
+    public static final Supplier<RecipeSerializer<?>> DISH_SERIALIZER = RECIPE_SERIALIZERS.register("dish", DishRecipe.Serializer::new);
 
     static {
         TABS.register("cooking", () -> CreativeModeTab.builder()
@@ -95,9 +150,24 @@ public final class ModRegistries {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        COMPONENTS.register(modEventBus);
         RECIPE_TYPES.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
         TABS.register(modEventBus);
+    }
+
+    private static <B extends VesselBlock> DeferredBlock<B> tool(CookingTool tool, Function<BlockBehaviour.Properties, B> factory,
+            MapColor color, SoundType sound) {
+        DeferredBlock<B> block = BLOCKS.registerBlock(tool.getSerializedName(), factory, BlockBehaviour.Properties.of().mapColor(color)
+                .strength(0.5F).sound(sound).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
+        TOOLS.put(tool, block);
+        return block;
+    }
+
+    private static DeferredItem<Item> patty(Meat meat, String name) {
+        DeferredItem<Item> patty = ITEMS.registerSimpleItem(name, food(6, 0.7F));
+        PATTIES.put(meat, patty);
+        return patty;
     }
 
     private static Item.Properties food(int nutrition, float saturation) {
