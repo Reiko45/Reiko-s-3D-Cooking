@@ -62,9 +62,10 @@ required mods.
 On Windows use `gradlew.bat` instead of `./gradlew`. In IntelliJ IDEA, open the folder as a Gradle
 project and the run configurations above appear automatically.
 
-To move to a newer Reiko's Farming, publish a release of it and set `reikosfarming_release` to the
-release's tag in `gradle.properties`. If that release needs newer versions of the car, economy or
-BuildCraft mods, change those versions there too.
+To move to a newer Reiko's Farming, publish a release of it. Then, in `gradle.properties` here, set
+`reikosfarming_release` to the release's tag and `reikosfarming_version` to its `mod_version`. Raise
+`reikosfarming_version_range` too if this mod needs something new from it. If the release needs newer versions of
+the car, economy or BuildCraft mods, change those versions as well.
 
 ## Licence
 
