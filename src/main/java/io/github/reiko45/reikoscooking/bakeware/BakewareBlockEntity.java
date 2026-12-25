@@ -23,7 +23,7 @@ public class BakewareBlockEntity extends VesselBlockEntity {
     private static final int STROKE_TICKS = 5;
     private static final int REST_TICKS = 15;
 
-    private int baked;
+    private Baked baked = Baked.RAW;
     /** How many of its {@link Shaping}'s strokes have been done. */
     private int shaped;
     /** When something can be done to it again, in game time. */
@@ -33,8 +33,8 @@ public class BakewareBlockEntity extends VesselBlockEntity {
         super(ModRegistries.BAKEWARE_BLOCK_ENTITY.get(), pos, state);
     }
 
-    /** How many ticks it has been in a lit oven. */
-    public int baked() {
+    /** How far it has baked. */
+    public Baked baked() {
         return baked;
     }
 
@@ -105,7 +105,7 @@ public class BakewareBlockEntity extends VesselBlockEntity {
 
     @Override
     public boolean suits(ItemStack stack) {
-        return baked == 0 && super.suits(stack) && !(shaping().isLined() && !items().isEmpty() && isDough(stack));
+        return baked.isRaw() && super.suits(stack) && !(shaping().isLined() && !items().isEmpty() && isDough(stack));
     }
 
     private static boolean isDough(ItemStack stack) {
@@ -141,12 +141,12 @@ public class BakewareBlockEntity extends VesselBlockEntity {
     /** Only while it's as good as raw. */
     @Override
     public boolean canTakeBack() {
-        return super.canTakeBack() && baked < PanContents.BAKE_TICKS / 4;
+        return super.canTakeBack() && baked.isRaw();
     }
 
     @Override
     protected void itemsChanged() {
-        baked = 0;
+        baked = Baked.RAW;
         shaped = items().isEmpty() ? 0 : Math.min(shaped, shaping().lining());
         super.itemsChanged();
     }
@@ -154,14 +154,14 @@ public class BakewareBlockEntity extends VesselBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putInt("baked", baked);
+        baked.save(tag);
         tag.putInt("shaped", shaped);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        baked = tag.getInt("baked");
+        baked = Baked.load(tag);
         shaped = tag.getInt("shaped");
     }
 }

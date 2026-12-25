@@ -1,6 +1,6 @@
 package io.github.reiko45.reikoscooking.client;
 
-import io.github.reiko45.reikoscooking.bakeware.PanContents;
+import io.github.reiko45.reikoscooking.bakeware.Baked;
 import io.github.reiko45.reikoscooking.cooking.Meat;
 import io.github.reiko45.reikoscooking.custom.CustomDish;
 import io.github.reiko45.reikoscooking.prep.FoodPrep;
@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -176,23 +177,33 @@ final class FoodColors {
         return FastColor.ARGB32.color(255, red / count, green / count, blue / count);
     }
 
-    /** The tint of something in a pan or in the oven: none, then browned at {@code done}, darker, and black at {@code burnt}. */
+    /** The tint of something in a pan: none, then browned at {@code done}, darker, and black at {@code burnt}. */
     static int browning(float cooked, float done, float burnt) {
         return ramp(cooked, done, burnt, FoodModels.WHITE, 0xFFF0D8B0, BROWNED, DARK);
     }
 
-    /** The colour of dough that has baked for {@code baked} ticks. */
-    static int dough(int baked) {
-        return ramp(baked, PanContents.BAKE_TICKS, PanContents.BURN_TICKS, DOUGH, 0xFFEDCF98, 0xFFDBA055, DARK);
+    /** The tint of something in the oven whose {@link Baked#crust} is {@code crust}. */
+    static int browning(float crust) {
+        return browning(crust, 1.0F, Baked.BURNT);
     }
 
-    /** The colour of a cake or a loaf of {@code items} that has baked for {@code baked} ticks: batter with some of the colour of its flavours. */
-    static int sponge(List<ItemStack> items, int baked) {
+    /** The tint of a finished dish that's still in the oven: none, unless it gets too dark. */
+    static int darkening(float crust) {
+        return FastColor.ARGB32.lerp(Mth.clamp(crust - 1.0F, 0.0F, 1.0F), FoodModels.WHITE, DARK);
+    }
+
+    /** The colour of dough with a {@code crust}. */
+    static int dough(float crust) {
+        return ramp(crust, 1.0F, Baked.BURNT, DOUGH, 0xFFEDCF98, 0xFFDBA055, DARK);
+    }
+
+    /** The colour of a cake or a loaf of {@code items} with a {@code crust}: batter with some of the colour of its flavours. */
+    static int sponge(List<ItemStack> items, float crust) {
         List<ItemStack> flavours = Prepping.foods(items).stream()
                 .filter(stack -> !stack.is(ModTags.SEASONINGS) && !stack.is(ModTags.BAKING_BASES)).toList();
         int raw = flavours.isEmpty() ? DOUGH : FastColor.ARGB32.lerp(0.35F, DOUGH, mix(flavours));
         int done = FastColor.ARGB32.lerp(0.65F, raw, 0xFFD68C3A);
-        return ramp(baked, PanContents.BAKE_TICKS, PanContents.BURN_TICKS, raw, FastColor.ARGB32.lerp(0.35F, raw, done), done, DARK);
+        return ramp(crust, 1.0F, Baked.BURNT, raw, FastColor.ARGB32.lerp(0.35F, raw, done), done, DARK);
     }
 
     static MeatColors of(Meat meat) {

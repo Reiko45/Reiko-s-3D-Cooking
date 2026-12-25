@@ -1,0 +1,332 @@
+{
+  "low": {
+    "10": [
+      "pamhc2foodextended:cevicheitem"
+    ],
+    "20": [
+      "pamhc2foodcore:trailmixitem",
+      "pamhc2foodextended:kalechipsitem"
+    ],
+    "25": [
+      "pamhc2foodcore:chocolatecaramelfudgeitem",
+      "pamhc2foodextended:lavendershortbreaditem"
+    ],
+    "30": [
+      "pamhc2foodextended:vanillaitem"
+    ],
+    "45": [
+      "pamhc2foodextended:meringuecookieitem"
+    ],
+    "50": [
+      "pamhc2foodextended:meringuebombeitem"
+    ],
+    "60": [
+      "pamhc2foodcore:cheesecakeitem",
+      "pamhc2foodcore:pumpkincheesecakeitem",
+      "pamhc2foodextended:driedsoupitem",
+      "pamhc2foodextended:pavlovaitem",
+      "pamhc2foodextended:raisinsitem"
+    ],
+    "70": [
+      "pamhc2foodextended:holidaycakeitem"
+    ],
+    "75": [
+      "pamhc2foodextended:fruitcakeitem"
+    ],
+    "80": [
+      "pamhc2foodextended:honeysoyribsitem"
+    ]
+  },
+  "moderate": {
+    "5": [
+      "pamhc2foodextended:fairybreaditem"
+    ],
+    "10": [
+      "pamhc2foodextended:peanutbuttercookiesitem",
+      "pamhc2foodextended:sugarcookieitem"
+    ],
+    "12": [
+      "pamhc2foodextended:biscuititem",
+      "pamhc2foodextended:chocolateorangebiscuititem",
+      "pamhc2foodextended:gingersnapsitem",
+      "pamhc2foodextended:jellyrollitem",
+      "pamhc2foodextended:oatmealraisincookiesitem"
+    ],
+    "15": [
+      "pamhc2foodcore:chocolaterollitem",
+      "pamhc2foodextended:timtamitem"
+    ],
+    "18": [
+      "pamhc2foodextended:honeybunitem",
+      "pamhc2foodextended:redvelvetcupcakeitem",
+      "pamhc2foodextended:sprinklescupcakeitem",
+      "pamhc2foodextended:vanillaconchasbreaditem"
+    ],
+    "20": [
+      "pamhc2foodextended:briochebunitem",
+      "pamhc2foodextended:keylimepieitem",
+      "pamhc2foodextended:raspberrytrifleitem",
+      "pamhc2foodextended:spicebunitem",
+      "pamhc2foodextended:sunflowerwheatrollsitem"
+    ],
+    "22": [
+      "pamhc2foodcore:carrotmuffinitem",
+      "pamhc2foodcore:pumpkinmuffinitem"
+    ],
+    "25": [
+      "pamhc2foodextended:cinnamonrollitem",
+      "pamhc2foodextended:enchiladaitem",
+      "pamhc2foodextended:figbaritem",
+      "pamhc2foodextended:lemonmeringueitem"
+    ],
+    "28": [
+      "pamhc2foodextended:brownieitem"
+    ],
+    "30": [
+      "pamhc2foodextended:battenbergitem",
+      "pamhc2foodextended:greenbeancasseroleitem",
+      "pamhc2foodextended:lamingtonitem",
+      "pamhc2foodextended:lemonpieitem",
+      "pamhc2foodextended:limepieitem"
+    ],
+    "35": [
+      "pamhc2foodcore:chocolatecakeitem",
+      "pamhc2foodextended:chocolatesprinklecakeitem",
+      "pamhc2foodextended:grandmasmacaronicasseroleitem",
+      "pamhc2foodextended:mushroomrisottoitem",
+      "pamhc2foodextended:salisburysteakitem",
+      "pamhc2foodextended:stuffingitem",
+      "pamhc2foodextended:sweetpotatosouffleitem",
+      "pamhc2foodextended:zucchinibakeitem"
+    ],
+    "40": [
+      "pamhc2foodcore:carrotcakeitem",
+      "pamhc2foodextended:chickencelerycasseroleitem",
+      "pamhc2foodextended:rivermudcakeitem"
+    ],
+    "45": [
+      "pamhc2foodextended:baklavaitem",
+      "pamhc2foodextended:blackberrycobbleritem",
+      "pamhc2foodextended:cinnamonbreaditem",
+      "pamhc2foodextended:hotdishcasseroleitem",
+      "pamhc2foodextended:peachcobbleritem",
+      "pamhc2foodextended:pineappleupsidedowncakeitem",
+      "pamhc2foodextended:stuffedeggplantitem",
+      "pamhc2foodextended:stuffedpepperitem"
+    ],
+    "50": [
+      "pamhc2foodcore:caramelpieitem",
+      "pamhc2foodcore:carrotbreaditem",
+      "pamhc2foodcore:carrotpieitem",
+      "pamhc2foodcore:chocolatepieitem",
+      "pamhc2foodcore:honeypieitem",
+      "pamhc2foodextended:bananapieitem",
+      "pamhc2foodextended:breadfruitpieitem",
+      "pamhc2foodextended:lasagnaitem",
+      "pamhc2foodextended:lemondrizzlecakeitem",
+      "pamhc2foodextended:mushroomlasagnaitem",
+      "pamhc2foodextended:pecanpieitem",
+      "pamhc2foodextended:sweetpotatopieitem"
+    ],
+    "60": [
+      "pamhc2foodcore:meatloafitem",
+      "pamhc2foodcore:pumpkinbreaditem",
+      "pamhc2foodextended:bakedhamitem",
+      "pamhc2foodextended:banananutbreaditem",
+      "pamhc2foodextended:honeylemonlambitem",
+      "pamhc2foodextended:lambwithmintsauceitem",
+      "pamhc2foodextended:mochicakeitem",
+      "pamhc2foodextended:pineapplehamitem",
+      "pamhc2foodextended:timpanoitem"
+    ],
+    "75": [
+      "pamhc2foodextended:sundayroastitem"
+    ]
+  },
+  "hot": {
+    "5": [
+      "pamhc2foodcore:smoresitem"
+    ],
+    "6": [
+      "pamhc2foodextended:fortunecookieitem"
+    ],
+    "8": [
+      "pamhc2foodextended:cinnamontoastitem"
+    ],
+    "12": [
+      "pamhc2foodcore:crackeritem"
+    ],
+    "15": [
+      "pamhc2foodextended:aebleskiversitem",
+      "pamhc2foodextended:ricecakeitem"
+    ],
+    "16": [
+      "pamhc2foodextended:pumpkinoatsconesitem"
+    ],
+    "18": [
+      "pamhc2foodcore:epicbaconitem",
+      "pamhc2foodextended:buttertartitem",
+      "pamhc2foodextended:cheesedanishitem",
+      "pamhc2foodextended:strawberrysouffleitem"
+    ],
+    "20": [
+      "pamhc2foodcore:applemuffinitem",
+      "pamhc2foodcore:caramelmuffinitem",
+      "pamhc2foodcore:chocolatemuffinitem",
+      "pamhc2foodcore:chorusmuffinitem",
+      "pamhc2foodcore:glowberrymuffinitem",
+      "pamhc2foodcore:honeymuffinitem",
+      "pamhc2foodcore:melonmuffinitem",
+      "pamhc2foodcore:sweetberrymuffinitem",
+      "pamhc2foodextended:baconwrappeddatesitem",
+      "pamhc2foodextended:chickentendersitem",
+      "pamhc2foodextended:chilipoppersitem",
+      "pamhc2foodextended:croissantitem",
+      "pamhc2foodextended:eggtartitem",
+      "pamhc2foodextended:fishcakesitem",
+      "pamhc2foodextended:mincepieitem",
+      "pamhc2foodextended:stuffedmushroomitem",
+      "pamhc2foodextended:zestyzucchiniitem"
+    ],
+    "25": [
+      "pamhc2foodextended:baconwrappedchiliitem",
+      "pamhc2foodextended:bakedcactusitem",
+      "pamhc2foodextended:chickenparmasanitem",
+      "pamhc2foodextended:cornbreaditem",
+      "pamhc2foodextended:sausagebeanmeltitem",
+      "pamhc2foodextended:sausagerollitem"
+    ],
+    "30": [
+      "pamhc2foodextended:chickencordonbleuitem",
+      "pamhc2foodextended:cottagepieitem",
+      "pamhc2foodextended:damperitem",
+      "pamhc2foodextended:shepardspieitem",
+      "pamhc2foodextended:stuffedchilipeppersitem",
+      "pamhc2foodextended:tiropitaitem"
+    ],
+    "35": [
+      "minecraft:bread",
+      "pamhc2foodcore:bakedvegetablemedlyitem",
+      "pamhc2foodextended:apricotglazedporkitem",
+      "pamhc2foodextended:eggplantparmitem",
+      "pamhc2foodextended:gingeredrhubarbtartitem",
+      "pamhc2foodextended:spinachpieitem"
+    ],
+    "40": [
+      "pamhc2foodcore:beefpotpieitem",
+      "pamhc2foodcore:chickenpotpieitem",
+      "pamhc2foodcore:fishpotpieitem",
+      "pamhc2foodcore:muttonpotpieitem",
+      "pamhc2foodcore:porkpotpieitem",
+      "pamhc2foodcore:rabbitpotpieitem",
+      "pamhc2foodcore:veggiepotpieitem",
+      "pamhc2foodextended:babaganoushitem",
+      "pamhc2foodextended:beefwellingtonitem",
+      "pamhc2foodextended:garlicchickenitem",
+      "pamhc2foodextended:lemonchickenitem",
+      "pamhc2foodextended:meatpieitem",
+      "pamhc2foodextended:roastedrootveggiemedleyitem",
+      "pamhc2foodextended:tomatoherbchickenitem",
+      "pamhc2foodextended:walnutraisinbreaditem"
+    ],
+    "45": [
+      "pamhc2foodcore:applepieitem",
+      "pamhc2foodcore:choruspieitem",
+      "pamhc2foodcore:glowberrypieitem",
+      "pamhc2foodcore:melonpieitem",
+      "pamhc2foodcore:sweetberrypieitem",
+      "pamhc2foodextended:apricotpieitem",
+      "pamhc2foodextended:blackberrypieitem",
+      "pamhc2foodextended:blueberrypieitem",
+      "pamhc2foodextended:cactusfruitpieitem",
+      "pamhc2foodextended:candleberrypieitem",
+      "pamhc2foodextended:cantaloupepieitem",
+      "pamhc2foodextended:cherrypieitem",
+      "pamhc2foodextended:cornishpastyitem",
+      "pamhc2foodextended:cranberrypieitem",
+      "pamhc2foodextended:datepieitem",
+      "pamhc2foodextended:dragonfruitpieitem",
+      "pamhc2foodextended:durianpieitem",
+      "pamhc2foodextended:elderberrypieitem",
+      "pamhc2foodextended:figpieitem",
+      "pamhc2foodextended:gooseberrypieitem",
+      "pamhc2foodextended:grapefruitpieitem",
+      "pamhc2foodextended:grapepieitem",
+      "pamhc2foodextended:greengrapepieitem",
+      "pamhc2foodextended:guavapieitem",
+      "pamhc2foodextended:huckleberrypieitem",
+      "pamhc2foodextended:jackfruitpieitem",
+      "pamhc2foodextended:juniperberrypieitem",
+      "pamhc2foodextended:kiwipieitem",
+      "pamhc2foodextended:lycheepieitem",
+      "pamhc2foodextended:mangopieitem",
+      "pamhc2foodextended:mulberrypieitem",
+      "pamhc2foodextended:orangepieitem",
+      "pamhc2foodextended:papayapieitem",
+      "pamhc2foodextended:passionfruitpieitem",
+      "pamhc2foodextended:pawpawpieitem",
+      "pamhc2foodextended:peachpieitem",
+      "pamhc2foodextended:pearpieitem",
+      "pamhc2foodextended:persimmonpieitem",
+      "pamhc2foodextended:pineapplepieitem",
+      "pamhc2foodextended:plumpieitem",
+      "pamhc2foodextended:pomegranatepieitem",
+      "pamhc2foodextended:rambutanpieitem",
+      "pamhc2foodextended:raspberrypieitem",
+      "pamhc2foodextended:roastpotatoesitem",
+      "pamhc2foodextended:soursoppieitem",
+      "pamhc2foodextended:starfruitpieitem",
+      "pamhc2foodextended:strawberrypieitem",
+      "pamhc2foodextended:tamarindpieitem",
+      "reikosfarming:moonberry_pie"
+    ],
+    "50": [
+      "pamhc2foodextended:loadedbakedpotatoitem",
+      "pamhc2foodextended:strawberryrhubarbpieitem"
+    ],
+    "60": [
+      "pamhc2foodextended:roastchickenitem"
+    ]
+  },
+  "very_hot": {
+    "5": [
+      "pamhc2foodextended:bakedalaskaitem"
+    ],
+    "6": [
+      "pamhc2foodextended:cheeseontoastitem"
+    ],
+    "14": [
+      "pamhc2foodcore:softpretzelitem",
+      "pamhc2foodextended:anchovypepperonipizzaitem",
+      "pamhc2foodextended:bbqchickenpizzaitem",
+      "pamhc2foodextended:hamandpineapplepizzaitem",
+      "pamhc2foodextended:pepperonipizzaitem"
+    ],
+    "15": [
+      "pamhc2foodcore:fishsticksitem",
+      "pamhc2foodextended:fishfingersandcustarditem"
+    ],
+    "16": [
+      "pamhc2foodextended:meatfeastpizzaitem",
+      "pamhc2foodextended:supremepizzaitem"
+    ],
+    "20": [
+      "pamhc2foodcore:potatochipsitem",
+      "pamhc2foodextended:okrachipsitem",
+      "pamhc2foodextended:potatoskinsitem",
+      "pamhc2foodextended:veggiestripsitem",
+      "pamhc2foodextended:yorkshirepuddingitem",
+      "pamhc2foodextended:zucchinifriesitem"
+    ],
+    "25": [
+      "pamhc2foodextended:ovenroastedcaulifloweritem",
+      "pamhc2foodextended:tatertotsitem"
+    ],
+    "35": [
+      "pamhc2foodextended:toadintheholeitem"
+    ],
+    "40": [
+      "minecraft:charcoal"
+    ]
+  }
+}

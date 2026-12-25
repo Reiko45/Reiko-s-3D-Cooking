@@ -1,5 +1,6 @@
 package io.github.reiko45.reikoscooking.jei;
 
+import io.github.reiko45.reikoscooking.client.CookingClient;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -20,13 +21,14 @@ final class CookingCategory extends AbstractRecipeCategory<CookingPage> {
     private static final int WIDTH = 142;
     private static final int TEXT_TOP = 2 * SLOT + 4;
     private static final int TEXT_HEIGHT = 20;
+    private static final int BAKING_HEIGHT = 12;
 
     private final CookingTool tool;
     private final IDrawable arrow;
 
     CookingCategory(CookingTool tool, RecipeType<CookingPage> type, IGuiHelper gui) {
         super(type, Component.translatable("block.reikoscooking." + tool.getSerializedName()),
-                gui.createDrawableItemLike(tool.item()), WIDTH, TEXT_TOP + TEXT_HEIGHT);
+                gui.createDrawableItemLike(tool.item()), WIDTH, TEXT_TOP + TEXT_HEIGHT + (tool.isTin() ? BAKING_HEIGHT : 0));
         this.tool = tool;
         this.arrow = gui.getRecipeArrow();
     }
@@ -45,6 +47,8 @@ final class CookingCategory extends AbstractRecipeCategory<CookingPage> {
     public void createRecipeExtras(IRecipeExtrasBuilder builder, CookingPage page, IFocusGroup focuses) {
         builder.addText(page.text(), WIDTH, TEXT_HEIGHT).setPosition(0, TEXT_TOP)
                 .setColor(0xFF606060);
+        page.baking().ifPresent(time -> builder.addText(CookingClient.howToBake(time, true), WIDTH, BAKING_HEIGHT)
+                .setPosition(0, TEXT_TOP + TEXT_HEIGHT + 2).setColor(0xFFA04A18));
     }
 
     @Override

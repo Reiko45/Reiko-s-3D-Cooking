@@ -14,6 +14,7 @@ import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.cooking.OvenHeat;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlockEntity;
@@ -232,14 +233,14 @@ public final class KitchenTests {
             click(helper, player, BASE, Direction.NORTH, NOTHING);
             helper.assertTrue(contents(player.getMainHandItem()).dishStack().isEmpty(), "it shouldn't be done yet");
             click(helper, player, BASE, Direction.NORTH, player.getMainHandItem());
-            helper.assertTrue(stove.pan().isEmpty(), "holding the button shouldn't put it straight back");
+            helper.assertTrue(stove.racks().stream().allMatch(StoveBlockEntity.Rack::isEmpty), "holding the button shouldn't put it straight back");
             click(helper, player, BASE, Direction.NORTH, afterAMoment(player));
-            helper.assertFalse(stove.pan().isEmpty(), "it should have gone back in");
+            helper.assertFalse(stove.racks().stream().allMatch(StoveBlockEntity.Rack::isEmpty), "it should have gone back in");
         });
         helper.runAtTickTime(530, () -> {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             click(helper, player, BASE, Direction.NORTH, NOTHING);
-            helper.assertTrue(stove.pan().isEmpty(), "the oven should be empty");
+            helper.assertTrue(stove.racks().stream().allMatch(StoveBlockEntity.Rack::isEmpty), "the oven should be empty");
             helper.assertTrue(contents(player.getMainHandItem()).dishStack().is(foodCore("chocolatecaramelfudgeitem")), "it should have baked into fudge");
             click(helper, player, BASE, afterAMoment(player));
             helper.assertBlockPresent(ModRegistries.BAKEWARE.get(), TOP);
@@ -287,9 +288,9 @@ public final class KitchenTests {
 
     // --- Helpers
 
-    /** Puts a baking dish of fudge into a lit oven. */
+    /** Puts a baking dish of fudge into a hot oven. */
     private static StoveBlockEntity bake(GameTestHelper helper) {
-        StoveBlockEntity stove = Kitchen.stove(helper, true);
+        StoveBlockEntity stove = Kitchen.hotOven(helper, OvenHeat.LOW);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, BASE, new ItemStack(Ingredient.of(CookingTool.BAKEWARE.tag()).getItems()[0].getItem()));
         click(helper, player, TOP, new ItemStack(foodCore("chocolatebaritem")));
@@ -297,7 +298,7 @@ public final class KitchenTests {
         click(helper, player, TOP, NOTHING);
         helper.assertBlockPresent(Blocks.AIR, TOP);
         click(helper, player, BASE, Direction.NORTH, afterAMoment(player));
-        helper.assertFalse(stove.pan().isEmpty(), "the baking dish should be in the oven");
+        helper.assertFalse(stove.racks().stream().allMatch(StoveBlockEntity.Rack::isEmpty), "the baking dish should be in the oven");
         helper.assertTrue(player.getMainHandItem().isEmpty(), "the baking dish should have left the player's hand");
         return stove;
     }

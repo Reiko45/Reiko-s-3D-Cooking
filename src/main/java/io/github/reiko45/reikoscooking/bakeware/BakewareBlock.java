@@ -2,10 +2,13 @@ package io.github.reiko45.reikoscooking.bakeware;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
+import io.github.reiko45.reikoscooking.cooking.DishRecipe;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.cooking.VesselBlock;
 import io.github.reiko45.reikoscooking.cooking.VesselBlockEntity;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -125,7 +128,10 @@ public class BakewareBlock extends VesselBlock {
             level.removeBlock(pos, false);
             ToolPlacing.pickUp(player, filled);
             level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
-            tell(player, "block.reikoscooking.bakeware.to_the_oven");
+            filled.getOrDefault(ModRegistries.PAN_CONTENTS, PanContents.EMPTY).recipe(kind(), level).flatMap(DishRecipe::baking)
+                    .ifPresent(time -> player.displayClientMessage(Config.OVEN_TEMPERATURES.get()
+                            ? Component.translatable("block.reikoscooking.bakeware.to_the_oven_at", time.heat().text())
+                            : Component.translatable("block.reikoscooking.bakeware.to_the_oven"), true));
         }
     }
 }

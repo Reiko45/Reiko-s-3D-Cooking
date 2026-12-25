@@ -14,6 +14,7 @@ import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.bakeware.Shaping;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.cooking.OvenHeat;
 import io.github.reiko45.reikoscooking.custom.CustomCooking;
 import io.github.reiko45.reikoscooking.custom.DishKind;
 import io.github.reiko45.reikoscooking.prep.Prepping;
@@ -80,9 +81,9 @@ public final class TinTests {
     }
 
     /** A pie from the dough up: pressed out, filled, topped, baked and taken out. */
-    @GameTest(template = "empty", timeoutTicks = 700)
+    @GameTest(template = "empty", timeoutTicks = 1100)
     public static void anApplePie(GameTestHelper helper) {
-        Kitchen.stove(helper, true);
+        Kitchen.hotOven(helper, OvenHeat.HOT);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, BASE, new ItemStack(CookingTool.PIE_DISH.item()));
         BakewareBlockEntity pan = helper.getBlockEntity(TOP);
@@ -115,7 +116,7 @@ public final class TinTests {
             click(helper, player, BASE, Direction.NORTH, filled);
             helper.assertTrue(player.getMainHandItem().isEmpty(), "the pie should be in the oven");
         });
-        helper.runAtTickTime(600, () -> {
+        helper.runAtTickTime(1000, () -> {
             click(helper, player, BASE, Direction.NORTH, NOTHING);
             ItemStack filled = player.getMainHandItem();
             player.getCooldowns().removeCooldown(filled.getItem());

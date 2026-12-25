@@ -1,6 +1,7 @@
 package io.github.reiko45.reikoscooking.jei;
 
 import io.github.reiko45.reikoscooking.ReikosCooking;
+import io.github.reiko45.reikoscooking.cooking.BakingTime;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
 import io.github.reiko45.reikoscooking.dough.Dough;
@@ -24,8 +25,13 @@ import net.minecraft.world.item.crafting.Ingredient;
  * Something a cooking tool makes, as it's shown in Just Enough Items.
  *
  * @param how how it's made: the end of the language key for that
+ * @param baking how it's baked, if it is
  */
-record CookingPage(ResourceLocation id, List<Ingredient> ingredients, ItemStack result, String how) {
+record CookingPage(ResourceLocation id, List<Ingredient> ingredients, ItemStack result, String how, Optional<BakingTime> baking) {
+    CookingPage(ResourceLocation id, List<Ingredient> ingredients, ItemStack result, String how) {
+        this(id, ingredients, result, how, Optional.empty());
+    }
+
     static CookingPage of(CookingTool tool, ResourceLocation id, List<Ingredient> ingredients, ItemStack result) {
         return new CookingPage(id, ingredients, result, tool.getSerializedName());
     }
@@ -37,7 +43,7 @@ record CookingPage(ResourceLocation id, List<Ingredient> ingredients, ItemStack 
                 && Arrays.stream(ingredients.getFirst().getItems()).allMatch(Dough::isRolled)) {
             return new CookingPage(id, ingredients, dish.result(), "cut_pasta");
         }
-        return of(dish.tool(), id, ingredients, dish.result());
+        return new CookingPage(id, ingredients, dish.result(), dish.tool().getSerializedName(), dish.baking());
     }
 
     private static Ingredient ready(CookingTool tool, Ingredient ingredient) {

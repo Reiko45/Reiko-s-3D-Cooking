@@ -66,17 +66,17 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
         pose.translate(0.0F, 0.9F * PIXEL, 0.0F);
         if (look == Dough.Look.ROUGH) {
             pose.scale(1.2F * size, 1.1F * size, 1.2F * size);
-            FoodModels.draw(FoodModels.DOUGH_ROUGH, FoodColors.dough(0), pose, buffers, light, overlay);
+            FoodModels.draw(FoodModels.DOUGH_ROUGH, FoodColors.dough(0.0F), pose, buffers, light, overlay);
         } else {
             pose.scale(width, height, width);
-            FoodModels.draw(FoodModels.DOUGH_DOME, FoodColors.dough(0), pose, buffers, light, overlay);
+            FoodModels.draw(FoodModels.DOUGH_DOME, FoodColors.dough(0.0F), pose, buffers, light, overlay);
         }
     }
 
     /** Dough is pushed out and folded back, a quarter turn further each time, then rolled out flat and cut into strips. */
     private static void drawDoughOnMat(RollingPinBlockEntity mat, float stroke, boolean showDish, PoseStack pose, MultiBufferSource buffers, int light,
             int overlay) {
-        int color = FoodColors.dough(0);
+        int color = FoodColors.dough(0.0F);
         RollingPinBlockEntity.Step step = mat.step();
         int worked = mat.worked();
         float lumps = (float) Math.cbrt(mat.items().size());
@@ -121,7 +121,7 @@ public class HandToolRenderer implements BlockEntityRenderer<HandToolBlockEntity
             pose.pushPose();
             pose.translate(-0.4F * PIXEL, 0.9F * PIXEL, 0.0F);
             pose.scale(1.2F, 1.1F, 1.2F);
-            FoodModels.draw(FoodModels.DOUGH_ROUGH, FoodColors.dough(0), pose, buffers, light, overlay);
+            FoodModels.draw(FoodModels.DOUGH_ROUGH, FoodColors.dough(0.0F), pose, buffers, light, overlay);
             pose.popPose();
         } else if (work > 0.0F) {
             FoodModels.drawFilling(FoodColors.mix(items), surface * PIXEL, 4.05F * PIXEL, pose, buffers, light, overlay);

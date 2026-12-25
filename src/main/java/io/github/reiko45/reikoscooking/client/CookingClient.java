@@ -1,9 +1,12 @@
 package io.github.reiko45.reikoscooking.client;
 
+import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.ReikosCooking;
 import io.github.reiko45.reikoscooking.bakeware.PanContents;
+import io.github.reiko45.reikoscooking.cooking.BakingTime;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
+import io.github.reiko45.reikoscooking.cooking.DishRecipe;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
 import io.github.reiko45.reikoscooking.dough.Dough;
@@ -11,10 +14,12 @@ import io.github.reiko45.reikoscooking.prep.PreppedFood;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -63,6 +68,13 @@ public final class CookingClient {
         event.registerBlockEntityRenderer(ModRegistries.STOVE_BLOCK_ENTITY.get(), StoveRenderer::new);
     }
 
+    /** At what heat and for how long, or only for how long if players have turned temperatures off. */
+    public static Component howToBake(BakingTime time, boolean brief) {
+        return Config.OVEN_TEMPERATURES.get()
+                ? Component.translatable("reikoscooking.bake_at" + (brief ? ".brief" : ""), time.heat().text(), time.seconds())
+                : Component.translatable("reikoscooking.bake_for", time.seconds());
+    }
+
     private static void addToolHints(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (Dough.isByHand() && Dough.is(stack)) {
@@ -79,6 +91,11 @@ public final class CookingClient {
             List<ItemStack> inside = dish.isEmpty() ? contents.itemList() : List.of(dish);
             event.getToolTip().add(Component.translatable("block.reikoscooking.bakeware.holds",
                     ComponentUtils.formatList(inside, ItemStack::getHoverName)).withStyle(ChatFormatting.GOLD));
+            Level level = Minecraft.getInstance().level;
+            if (dish.isEmpty() && level != null) {
+                contents.recipe(CookingTool.of(stack).orElse(CookingTool.BAKEWARE), level).flatMap(DishRecipe::baking)
+                        .ifPresent(time -> event.getToolTip().add(howToBake(time, false).copy().withStyle(ChatFormatting.GOLD)));
+            }
         }
     }
 }

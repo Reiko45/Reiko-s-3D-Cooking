@@ -46,7 +46,7 @@ public final class HandCooking {
         HolderLookup.Provider registries = event.getRegistryAccess();
         event.addListener((ResourceManagerReloadListener) resourceManager ->
                 recipeManager.replaceRecipes(convert(recipeManager.getRecipes(), registries, BakingTins.read(resourceManager),
-                        Config.CRAFTING_GRID_COOKING.get())));
+                        BakingTimes.read(resourceManager), Config.CRAFTING_GRID_COOKING.get())));
         // While a world is still being opened there's no telling yet what its players have saved: see onServerStarted.
         event.addListener((ResourceManagerReloadListener) resourceManager -> {
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
@@ -62,7 +62,7 @@ public final class HandCooking {
 
     /** {@code recipes} with the dishes made by hand, and also in the crafting grid if {@code keepGrid} is set. */
     public static List<RecipeHolder<?>> convert(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries, BakingTins tins,
-            boolean keepGrid) {
+            BakingTimes times, boolean keepGrid) {
         Set<Item> alreadyByHand = madeByHand(recipes, registries);
         Set<Object> seen = new HashSet<>();
         List<RecipeHolder<?>> converted = new ArrayList<>(recipes.size());
@@ -75,7 +75,7 @@ public final class HandCooking {
             ItemStack result = recipe.value().getResultItem(registries);
             if (!alreadyByHand.contains(result.getItem())) {
                 DishRecipe dish = new DishRecipe(tins.refine(tool.get(), result), recipe.value().getIngredients().stream()
-                        .filter(ingredient -> CookingTool.of(ingredient).isEmpty()).toList(), result);
+                        .filter(ingredient -> CookingTool.of(ingredient).isEmpty()).toList(), result, times.of(result));
                 // HarvestCraft has a few recipes twice.
                 if (seen.add(List.of(dish.tool(), counts(dish.ingredients()), result.getItem(), result.getCount()))) {
                     converted.add(new RecipeHolder<>(handMadeId(recipe.id()), dish));

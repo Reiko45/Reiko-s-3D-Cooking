@@ -2,6 +2,7 @@ package io.github.reiko45.reikoscooking.gametest;
 
 import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.ReikosCooking;
+import io.github.reiko45.reikoscooking.cooking.BakingTimes;
 import io.github.reiko45.reikoscooking.cooking.BakingTins;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
@@ -67,14 +68,14 @@ public final class HandCookingTests {
         List<RecipeHolder<?>> recipes = new ArrayList<>(others);
         recipes.addFirst(dish);
         recipes.add(recipe("reikosfarming", skillet, Items.APPLE, Items.COOKED_BEEF)); // the same dish again
-        List<RecipeHolder<?>> converted = HandCooking.convert(recipes, registries, BakingTins.NONE, false);
+        List<RecipeHolder<?>> converted = HandCooking.convert(recipes, registries, BakingTins.NONE, BakingTimes.NONE, false);
         helper.assertFalse(converted.contains(dish), "the dish should have left the grid");
         helper.assertTrue(converted.containsAll(others), "everything else should have stayed");
         helper.assertValueEqual(converted.size(), 3, "recipes");
         helper.assertTrue(converted.getFirst().value() instanceof DishRecipe made && made.tool() == CookingTool.SKILLET
                 && made.ingredients().size() == 1 && made.result().is(Items.COOKED_BEEF), "the dish should be made in a skillet");
 
-        converted = HandCooking.convert(recipes, registries, BakingTins.NONE, true);
+        converted = HandCooking.convert(recipes, registries, BakingTins.NONE, BakingTimes.NONE, true);
         helper.assertTrue(converted.contains(dish), "the setting should keep the dish in the grid");
         helper.assertValueEqual(converted.size(), 5, "recipes with the setting on");
         helper.succeed();

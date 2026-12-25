@@ -66,7 +66,8 @@ public final class CustomCooking {
                 || kind.needsFlour() && items.stream().noneMatch(stack -> stack.is(ModTags.FLOURS))) {
             return Optional.empty();
         }
-        return Optional.of(new DishRecipe(kind.tool(), items.stream().map(CustomCooking::exactly).toList(), dish(level, kind, items)));
+        return Optional.of(new DishRecipe(kind.tool(), items.stream().map(CustomCooking::exactly).toList(), dish(level, kind, items),
+                Optional.empty()));
     }
 
     /** Only {@code stack}'s item, and if that's a dish somebody made up, only that dish. */

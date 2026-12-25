@@ -1,6 +1,7 @@
 package io.github.reiko45.reikoscooking.gametest;
 
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
+import io.github.reiko45.reikoscooking.cooking.OvenHeat;
 import io.github.reiko45.reikoscooking.dough.Dough;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.stove.StoveBlock;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -50,6 +52,26 @@ final class Kitchen {
         helper.<StoveBlockEntity>getBlockEntity(BASE).addFuel(new ItemStack(Items.COAL));
         helper.setBlock(BASE, stove.setValue(StoveBlock.LIT, lit));
         return helper.getBlockEntity(BASE);
+    }
+
+    /** A lit stove whose oven is set to {@code heat}, and has got there. */
+    static StoveBlockEntity hotOven(GameTestHelper helper, OvenHeat heat) {
+        StoveBlockEntity stove = stove(helper, true);
+        CompoundTag tag = stove.saveCustomOnly(helper.getLevel().registryAccess());
+        tag.putString("heat", heat.getSerializedName());
+        tag.putFloat("temperature", heat.degrees());
+        stove.loadCustomOnly(tag, helper.getLevel().registryAccess());
+        return stove;
+    }
+
+    /** Right-clicks the front of the stove at {@link #BASE}, {@code right} and {@code up} of its bottom left corner, in pixels. */
+    static void clickStove(GameTestHelper helper, Player player, double right, double up, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        Direction front = helper.getBlockState(BASE).getValue(StoveBlock.FACING);
+        BlockPos absolute = helper.absolutePos(BASE);
+        Vec3 corner = Vec3.atBottomCenterOf(absolute).relative(front, 0.5).relative(front.getClockWise(), 0.5);
+        helper.useBlock(BASE, player, new BlockHitResult(corner.relative(front.getCounterClockWise(), right / 16.0).add(0.0, up / 16.0, 0.0),
+                front, absolute, false));
     }
 
     /** Right-clicks the top of the block at {@code pos} with {@code held}. */

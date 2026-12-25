@@ -77,6 +77,10 @@ public final class FoodModels {
     static final Map<CookingTool, ModelResourceLocation> TINS = Arrays.stream(CookingTool.values()).filter(CookingTool::isTin)
             .collect(Collectors.toMap(tin -> tin, tin -> model("block/" + tin.getSerializedName()), (a, b) -> a, () -> new EnumMap<>(CookingTool.class)));
 
+    // What turns on a stove's front. Both stand on their pivot, a little in front of the middle of the stove's front.
+    static final ModelResourceLocation OVEN_KNOB = model("utensil/oven_knob");
+    static final ModelResourceLocation OVEN_NEEDLE = model("utensil/oven_needle");
+
     private FoodModels() {
     }
 

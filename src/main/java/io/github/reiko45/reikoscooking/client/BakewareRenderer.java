@@ -4,8 +4,8 @@ import static io.github.reiko45.reikoscooking.client.FoodModels.PIXEL;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.reiko45.reikoscooking.bakeware.Baked;
 import io.github.reiko45.reikoscooking.bakeware.BakewareBlockEntity;
-import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.bakeware.Shaping;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.custom.DishKind;
@@ -22,13 +22,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Draws what's in a baking dish or a tin: how far it has been shaped, browned by how long it has baked. */
+/** Draws what's in a baking dish or a tin: how far it has been shaped, risen and browned. */
 public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity> {
     /** How many cups a muffin tin has, and how many cookies go on a baking sheet: two rows of three. */
     private static final int PIECES = 6;
     private static final TagKey<Item> CHEESE = ModTags.common("cheese");
-    /** From when on food has risen: a third of the time that it takes. */
-    private static final int RISEN = PanContents.BAKE_TICKS / 3;
 
     public BakewareRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -47,7 +45,7 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
      * @param dish what it has baked into, or empty
      * @param shaped how many of the tin's {@link Shaping}'s strokes have been done
      */
-    record Food(CookingTool tin, List<ItemStack> items, ItemStack dish, int shaped, int baked, PoseStack pose, MultiBufferSource buffers,
+    record Food(CookingTool tin, List<ItemStack> items, ItemStack dish, int shaped, Baked baked, PoseStack pose, MultiBufferSource buffers,
             int light, int overlay) {
         void draw() {
             if (items.isEmpty()) {
@@ -65,7 +63,30 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
         }
 
         private int tint() {
-            return FoodColors.browning(baked, PanContents.BAKE_TICKS, PanContents.BURN_TICKS);
+            return FoodColors.browning(baked.crust());
+        }
+
+        /** How far it has risen, from 0 to 1. That starts once it's warm, and is over well before it's done. */
+        private float rise() {
+            return (float) Mth.smoothstep(Mth.clamp((baked.inside() - 0.1F) / 0.55F, 0.0F, 1.0F));
+        }
+
+        /** Whether raw meat and such looks cooked by now. */
+        private boolean isCooked() {
+            return baked.inside() > 0.5F;
+        }
+
+        /** Whether it has baked into a dish that's worth showing. */
+        private boolean showsDish() {
+            return !dish.isEmpty() && !baked.isBurnt();
+        }
+
+        /** Draws a model {@code wide} times as wide and {@code high} times as high as it is. */
+        private void model(ModelResourceLocation model, int color, float wide, float high) {
+            pose.pushPose();
+            pose.scale(wide, high, wide);
+            model(model, color);
+            pose.popPose();
         }
 
         private void model(ModelResourceLocation model, int color) {
@@ -76,8 +97,8 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
         private void drawDish() {
             pose.pushPose();
             pose.translate(0.0F, 1.0F * PIXEL, 0.0F);
-            if (!dish.isEmpty() && baked < PanContents.BURN_TICKS && !LaidItems.showsIngredients(dish)) {
-                LaidItems.draw(dish, 0.5F, FoodModels.WHITE, pose, buffers, light, overlay);
+            if (showsDish() && !LaidItems.showsIngredients(dish)) {
+                LaidItems.draw(dish, 0.5F, FoodColors.darkening(baked.crust()), pose, buffers, light, overlay);
             } else {
                 pose.scale(1.35F, 1.0F, 1.0F);
                 LaidItems.drawAll(items, 2.0F * PIXEL, 0.3F, tint(), pose, buffers, light, overlay);
@@ -87,7 +108,7 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
 
         private void drawPie() {
             int lining = Shaping.of(tin).lining();
-            int crust = FoodColors.dough(baked);
+            int crust = FoodColors.dough(baked.crust());
             model(FoodModels.PIE_DOUGH.get(Math.min(shaped, lining)), crust);
             List<ItemStack> filling = filling();
             if (!filling.isEmpty()) {
@@ -103,26 +124,27 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
             }
         }
 
-        /** Everything goes all over a pizza, a few pieces of each. Cheese melts over the sauce as it bakes. */
+        /** Everything goes all over a pizza, a few pieces of each. The dough puffs up and cheese melts over the sauce as it bakes. */
         private void drawPizza() {
-            model(FoodModels.PIZZA_DOUGH.get(shaped), FoodColors.dough(baked));
+            float puff = 1.0F + 0.35F * rise();
+            model(FoodModels.PIZZA_DOUGH.get(shaped), FoodColors.dough(baked.crust()), 1.0F, puff);
             List<ItemStack> toppings = filling();
             if (toppings.isEmpty()) {
                 return;
             }
             int sauce = fillingColor(toppings);
-            if (baked >= RISEN && baked < PanContents.BURN_TICKS) {
+            if (rise() > 0.0F && !baked.isBurnt()) {
                 List<ItemStack> cheese = toppings.stream().filter(stack -> stack.is(CHEESE)).toList();
-                sauce = cheese.isEmpty() ? sauce : FastColor.ARGB32.lerp(0.65F, sauce, FoodColors.mix(cheese));
-                toppings = cheese.size() == toppings.size() ? toppings : toppings.stream().filter(stack -> !stack.is(CHEESE)).toList();
+                sauce = cheese.isEmpty() ? sauce : FastColor.ARGB32.lerp(0.65F * rise(), sauce, FoodColors.mix(cheese));
+                toppings = rise() < 0.5F || cheese.size() == toppings.size() ? toppings : toppings.stream().filter(stack -> !stack.is(CHEESE)).toList();
             }
-            FoodModels.drawFilling(sauce, 0.98F * PIXEL, 5.3F * PIXEL, pose, buffers, light, overlay);
+            FoodModels.drawFilling(sauce, 0.98F * puff * PIXEL, 5.3F * PIXEL, pose, buffers, light, overlay);
             int pieces = Math.max(toppings.size() * 3, 9);
             for (int i = 0; i < pieces; i++) {
                 float angle = i * 2.4F; // about the golden angle, which never lines up
                 float radius = 4.6F * PIXEL * Mth.sqrt((i + 0.3F) / pieces);
                 pose.pushPose();
-                pose.translate(Mth.cos(angle) * radius, (0.95F + 0.05F * (i % 4)) * PIXEL, Mth.sin(angle) * radius);
+                pose.translate(Mth.cos(angle) * radius, (0.95F * puff + 0.05F * (i % 4)) * PIXEL, Mth.sin(angle) * radius);
                 pose.mulPose(Axis.YP.rotationDegrees(i * 67.0F));
                 LaidItems.draw(toppings.get(i % toppings.size()), 0.16F, tint(), pose, buffers, light, overlay);
                 pose.popPose();
@@ -135,8 +157,8 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
         }
 
         private int fillingColor(List<ItemStack> filling) {
-            return baked >= PanContents.BURN_TICKS ? FoodColors.BURNT
-                    : FoodColors.mix(baked > PanContents.BAKE_TICKS / 2 ? filling.stream().map(FoodColors::cooked).toList() : filling);
+            return baked.isBurnt() ? FoodColors.BURNT
+                    : FoodColors.mix(isCooked() ? filling.stream().map(FoodColors::cooked).toList() : filling);
         }
 
         /** How far the food has been shaped, from 0 to 1. */
@@ -155,35 +177,42 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
             }
         }
 
+        /** The batter rises into a dome. */
         private void drawCake() {
-            int color = FoodColors.sponge(items, baked);
-            if (baked >= RISEN) {
-                model(FoodModels.CAKE, color);
-                return;
-            }
+            int color = FoodColors.sponge(items, baked.crust());
             float surface = 0.7F + 2.1F * work();
-            if (shaped > 0) {
+            if (shaped > 0 && rise() < 0.5F) {
                 FoodModels.drawFilling(color, surface * PIXEL, 4.6F * PIXEL, pose, buffers, light, overlay);
             }
-            drawUnshaped(surface, 2.2F);
+            if (rise() > 0.0F) {
+                model(FoodModels.CAKE, color, 1.0F, 0.6F + 0.4F * rise());
+            } else {
+                drawUnshaped(surface, 2.2F);
+            }
         }
 
+        /** The batter rises over the edge of its paper case, and then outwards. */
         private void drawMuffins() {
-            int color = FoodColors.sponge(items, baked);
+            int color = FoodColors.sponge(items, baked.crust());
             int filled = PIECES * shaped / Shaping.of(tin).topping();
             for (int i = 0; i < filled; i++) {
                 pose.pushPose();
                 pose.translate((i % 3 - 1) * 4.4F * PIXEL, 0.0F, (i / 3 - 0.5F) * 4.4F * PIXEL);
-                model(baked >= RISEN ? FoodModels.MUFFIN : FoodModels.MUFFIN_BATTER, color);
+                if (rise() < 1.0F) {
+                    model(FoodModels.MUFFIN_BATTER, color);
+                }
+                if (rise() > 0.0F) {
+                    model(FoodModels.MUFFIN, color, 0.72F + 0.28F * rise(), 0.55F + 0.45F * rise());
+                }
                 pose.popPose();
             }
             drawUnshaped(2.4F, 2.2F);
         }
 
         private void drawLoaf() {
-            int color = FoodColors.sponge(items, baked);
-            if (baked >= RISEN) {
-                model(FoodModels.LOAF, color);
+            int color = FoodColors.sponge(items, baked.crust());
+            if (rise() > 0.0F) {
+                model(FoodModels.LOAF, color, 0.88F + 0.12F * rise(), 0.47F + 0.53F * rise());
                 return;
             }
             if (shaped > 0) {
@@ -195,20 +224,21 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
             pose.popPose();
         }
 
-        /** Cookies in rows, or whatever is being roasted spread out over the sheet. */
+        /** Cookies in rows, which spread as they bake, or whatever is being roasted spread out over the sheet. */
         private void drawSheet() {
             if (DishKind.baked(tin, Prepping.foods(items)) == DishKind.COOKIE) {
-                boolean showDish = !dish.isEmpty() && baked < PanContents.BURN_TICKS;
-                int color = FoodColors.sponge(items, baked);
+                int color = FoodColors.sponge(items, baked.crust());
                 int laid = PIECES * shaped / Shaping.of(tin).topping();
                 for (int i = 0; i < laid; i++) {
                     pose.pushPose();
                     pose.translate((i % 3 - 1) * 4.5F * PIXEL, 0.35F * PIXEL, (i / 3 - 0.5F) * 4.6F * PIXEL);
-                    if (showDish) {
+                    if (showsDish()) {
                         pose.mulPose(Axis.YP.rotationDegrees(i * 40.0F));
-                        LaidItems.draw(dish, 0.29F, FoodModels.WHITE, pose, buffers, light, overlay);
+                        LaidItems.draw(dish, 0.29F, FoodColors.darkening(baked.crust()), pose, buffers, light, overlay);
+                    } else if (rise() < 1.0F) {
+                        model(FoodModels.COOKIE_DOUGH, color, 1.0F + 0.6F * rise(), 1.0F - 0.55F * rise());
                     } else {
-                        model(baked >= RISEN ? FoodModels.COOKIE : FoodModels.COOKIE_DOUGH, color);
+                        model(FoodModels.COOKIE, color);
                     }
                     pose.popPose();
                 }
@@ -225,7 +255,7 @@ public class BakewareRenderer implements BlockEntityRenderer<BakewareBlockEntity
                 pose.translate(Mth.cos(angle) * radius * 5.6F * PIXEL, (0.35F + 0.08F * (i % 4)) * PIXEL, Mth.sin(angle) * radius * 3.6F * PIXEL);
                 pose.mulPose(Axis.YP.rotationDegrees(i * 67.0F));
                 ItemStack item = items.get(i % items.size());
-                LaidItems.draw(baked > PanContents.BAKE_TICKS / 2 ? FoodColors.cooked(item) : item, 0.27F, tint(), pose, buffers, light, overlay);
+                LaidItems.draw(isCooked() ? FoodColors.cooked(item) : item, 0.27F, tint(), pose, buffers, light, overlay);
                 pose.popPose();
             }
         }

@@ -22,6 +22,11 @@ public final class Config {
                     "When false, dough is ready as soon as it's mixed, and a rolling pin makes pasta of it right away.")
             .define("doughByHand", true);
 
+    public static final ModConfigSpec.BooleanValue OVEN_TEMPERATURES = BUILDER
+            .comment("Ovens have to heat up, and food burns in one that's too hot and takes longer in one that's too cool.",
+                    "When false, everything bakes as it should in any stove that's lit.")
+            .define("ovenTemperatures", true);
+
     public static final ModConfigSpec.BooleanValue CUSTOM_DISHES = BUILDER
             .comment("Let players cook any mix of food into a dish of their own, and save it with a recipe card.",
                     "When false, cooking tools only take what some recipe asks for.")

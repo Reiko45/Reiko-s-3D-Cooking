@@ -33,7 +33,7 @@ There are no menus. Set a cooking tool down like a block, then right-click it:
 | Cutting Board | Chop with a **Kitchen Knife** (an iron ingot over a stick), or any other mod's knife |
 | Skillet | Set it on something hot and flip the food with an empty hand, so that both sides cook. Take it out before it burns |
 | Pot, Saucepan | Set it on something hot and stir with an empty hand. If it isn't stirred for 12 seconds, it burns, and it smokes before it does |
-| Baking Dish and the [baking tins](#baking) | Pick it up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
+| Baking Dish and the [baking tins](#baking) | Pick it up with an empty hand and put it in [the oven](#the-oven). Take it out when the bell rings, or it burns |
 | Mixing Bowl, Juicer, Mortar and Pestle, Rolling Pin | Whisk, squeeze, grind or roll with an empty hand, 4 to 6 times |
 
 ### Prepping food
@@ -97,6 +97,36 @@ When it's ready for the oven, one more click picks it up. If you fill the wrong 
 The **Kitchen Stove** is made from a furnace with iron ingots on both sides and above, and one under each side. Fill
 it with any furnace fuel and right-click it with an empty hand to light it. Pans also cook over a lit campfire and
 over everything that Reiko's Farming's Griddle works on, but only the stove has an oven.
+
+### The oven
+
+1. **Set the heat.** Right-click the right knob on the front of the stove to turn it up, or sneak and right-click to turn it
+   down. After the hottest setting comes the coolest again.
+2. **Let it heat up.** That takes 12 to 19 seconds. The thermometer in the middle shows how hot it is, and right-clicking it says so
+   in words. The oven stays warm for a while once the fire is out.
+3. **Put the food in.** Right-click the oven door with a filled tin. It goes on the rack you point at. There are two, so two things can
+   bake at once.
+4. **Watch it** rise and turn brown through the door. Sneak and right-click the door with an empty hand to see how long it
+   still takes.
+5. **Take it out** with an empty hand when the bell rings.
+
+| Setting | For example |
+|---|---|
+| 300 °F (150 °C) | Fruitcake, cheesecake, meringues, raisins, ribs |
+| 350 °F (175 °C) | Cakes, cookies, casseroles, lasagna, cream pies |
+| 400 °F (205 °C) | Fruit pies, bread, muffins, roast chicken and vegetables |
+| 450 °F (230 °C) | Pizza, soft pretzels, chips, Yorkshire pudding |
+
+Every dish has its own heat and time: about a second for each minute that it would take at home, from 5 seconds for s'mores to 80
+for ribs. The tin's tooltip and Just Enough Items show both.
+
+- **At the right heat,** food burns after twice its time. Dark smoke is the last warning.
+- **One setting too hot,** it's done a little sooner, but burns not long after that. **Two settings too hot,** it burns outside while
+  it's still raw inside.
+- **Too cool,** it takes longer and stays pale.
+
+To bake without all that, set `ovenTemperatures = false` in `config/reikoscooking-common.toml` or in the mod's Config screen. Then
+everything bakes as it should in any stove that's lit.
 
 ### The tools
 
@@ -190,6 +220,16 @@ dishes it adds or moves. The tins are `pie_dish`, `cake_tin`, `muffin_tin`, `loa
 ```json
 { "muffin_tin": ["pamhc2foodcore:applemuffinitem"], "bakeware": ["pamhc2foodextended:lasagnaitem"] }
 ```
+
+How hot and how long dishes are baked is in `data/reikoscooking/baking_times.json`: under each of the settings `low`,
+`moderate`, `hot` and `very_hot`, the dishes by how many seconds they take. A data pack can have that file as well:
+
+```json
+{ "hot": { "45": ["pamhc2foodcore:applepieitem"] }, "low": { "75": ["pamhc2foodextended:fruitcakeitem"] } }
+```
+
+A recipe of its own can say it too, with `"baking": { "heat": "hot", "seconds": 45 }`. Whatever has no time is baked as is
+usual for its tin.
 
 How a food is prepped is in the data map `data/reikoscooking/data_maps/item/prep.json`. Another data pack's file with that
 name adds to it. `peel` is `round`, `long`, `banana` or `cob`; `cut` is `slices`, `cubes`, `strips`, `wedges`, `halves`,

@@ -11,6 +11,7 @@ import io.github.reiko45.reikoscooking.bakeware.PanContents;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
 import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.cooking.OvenHeat;
 import io.github.reiko45.reikoscooking.custom.CardWriting;
 import io.github.reiko45.reikoscooking.custom.CustomCooking;
 import io.github.reiko45.reikoscooking.custom.CustomDish;
@@ -183,9 +184,9 @@ public final class CustomDishTests {
     }
 
     /** Anything in a baking dish bakes: putting it in the oven is asking for it. */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "empty", timeoutTicks = 900)
     public static void aBakeOfAnything(GameTestHelper helper) {
-        Kitchen.stove(helper, true);
+        Kitchen.hotOven(helper, OvenHeat.MODERATE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, BASE, new ItemStack(CookingTool.BAKEWARE.item()));
         fill(helper, player, Items.COOKIE);
@@ -195,7 +196,7 @@ public final class CustomDishTests {
         ItemStack filled = player.getMainHandItem();
         player.getCooldowns().removeCooldown(filled.getItem());
         click(helper, player, BASE, Direction.NORTH, filled);
-        helper.runAtTickTime(530, () -> {
+        helper.runAtTickTime(830, () -> {
             click(helper, player, BASE, Direction.NORTH, NOTHING);
             ItemStack bake = player.getMainHandItem().getOrDefault(ModRegistries.PAN_CONTENTS, PanContents.EMPTY).dishStack();
             helper.assertValueEqual(bake.getHoverName().getString(), "Beef and Cookie Bake", "name");
