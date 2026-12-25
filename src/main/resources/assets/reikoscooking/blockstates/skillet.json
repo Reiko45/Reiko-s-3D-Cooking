@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/skillet"},"facing=east":{"model":"reikoscooking:block/skillet","y":90},"facing=south":{"model":"reikoscooking:block/skillet","y":180},"facing=west":{"model":"reikoscooking:block/skillet","y":270}}}

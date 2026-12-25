@@ -2,6 +2,9 @@ package io.github.reiko45.reikoscooking;
 
 import com.mojang.logging.LogUtils;
 import io.github.reiko45.reikoscooking.cooking.HandCooking;
+import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
+import io.github.reiko45.reikoscooking.registry.ModRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -18,6 +21,13 @@ public final class ReikosCooking {
 
     public ReikosCooking(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        ModRegistries.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(HandCooking::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(ToolPlacing::onUseItemOnBlock);
+    }
+
+    /** An ID in this mod's namespace. */
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

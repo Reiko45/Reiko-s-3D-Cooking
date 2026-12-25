@@ -1,0 +1,9 @@
+{
+  "type": "reikoscooking:stacking",
+  "base": { "item": "reikoscooking:sliced_bun" },
+  "layers": [
+    { "item": "reikoscooking:burger_patty" },
+    { "tag": "c:condiments" }
+  ],
+  "result": { "id": "pamhc2foodcore:basichamburgeritem" }
+}

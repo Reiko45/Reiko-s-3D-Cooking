@@ -1,0 +1,7 @@
+{
+  "type": "reikoscooking:slicing",
+  "ingredient": { "tag": "c:bread" },
+  "tool": { "tag": "c:tools/knife" },
+  "cuts": 3,
+  "result": { "id": "reikoscooking:sliced_bun" }
+}

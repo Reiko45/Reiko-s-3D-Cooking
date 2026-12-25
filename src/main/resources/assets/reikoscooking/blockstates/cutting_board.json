@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/cutting_board"},"facing=east":{"model":"reikoscooking:block/cutting_board","y":90},"facing=south":{"model":"reikoscooking:block/cutting_board","y":180},"facing=west":{"model":"reikoscooking:block/cutting_board","y":270}}}
