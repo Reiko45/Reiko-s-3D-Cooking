@@ -55,8 +55,10 @@ Burgers and sandwiches with ground meat are put together by hand:
 ### 3D food
 
 Every item in HarvestCraft has an original 3D model in place of its flat picture: the food and cooking tools, the crops,
-fruit and nuts, the seeds (paper packets with a picture of the crop on the front) and the saplings. Plants growing in the
-world still look the way HarvestCraft draws them.
+fruit and nuts, the seeds (paper packets with a picture of the crop on the front) and the saplings.
+
+Plants in the world are 3D too. Crops grow through four looks, from a sprout to a ripe plant; fruit on the trees starts as
+a blossom, then hangs small and green until it is ripe. Planted saplings and the wild gardens have models as well.
 
 ### For data packs
 

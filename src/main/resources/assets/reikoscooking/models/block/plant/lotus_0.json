@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"render_type":"minecraft:cutout","textures":{},"elements":[{"from":[3.515,0.0,3.715],"to":[6.485,0.0,6.685],"faces":{"up":{"uv":[0,0,16,16],"texture":"#leaf","rotation":90},"down":{"uv":[0,0,16,16],"texture":"#leaf","rotation":270}},"rotation":{"origin":[5.0,0.0,5.2],"axis":"y","angle":45}}]}
