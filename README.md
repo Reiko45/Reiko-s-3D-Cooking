@@ -54,8 +54,9 @@ Burgers and sandwiches with ground meat are put together by hand:
 
 ### 3D food
 
-Every food and cooking tool in HarvestCraft's Food Core and Food Extended has an original 3D model in place of its flat
-picture. The crops, seeds and saplings still look the way HarvestCraft draws them.
+Every item in HarvestCraft has an original 3D model in place of its flat picture: the food and cooking tools, the crops,
+fruit and nuts, the seeds (paper packets with a picture of the crop on the front) and the saplings. Plants growing in the
+world still look the way HarvestCraft draws them.
 
 ### For data packs
 
