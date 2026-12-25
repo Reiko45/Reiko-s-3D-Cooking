@@ -153,14 +153,11 @@ public final class CookingJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         TYPES.forEach((tool, type) -> {
             registration.addRecipeCatalysts(type, tool.item());
-            switch (tool) {
-                case CUTTING_BOARD -> {
-                    registration.addRecipeCatalysts(type, Ingredient.of(ModTags.KNIVES).getItems());
-                    registration.addRecipeCatalysts(type, Ingredient.of(ModTags.PEELERS).getItems());
-                }
-                case SKILLET, SAUCEPAN, POT, BAKEWARE -> registration.addRecipeCatalysts(type, ModRegistries.KITCHEN_STOVE_ITEM);
-                default -> {
-                }
+            if (tool == CookingTool.CUTTING_BOARD) {
+                registration.addRecipeCatalysts(type, Ingredient.of(ModTags.KNIVES).getItems());
+                registration.addRecipeCatalysts(type, Ingredient.of(ModTags.PEELERS).getItems());
+            } else if (tool.isHeated()) {
+                registration.addRecipeCatalysts(type, ModRegistries.KITCHEN_STOVE_ITEM);
             }
         });
     }

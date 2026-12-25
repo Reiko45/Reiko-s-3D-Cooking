@@ -71,7 +71,7 @@ public class SkilletBlockEntity extends VesselBlockEntity {
 
     /** A steak or a fillet that's fried by itself stays whole. */
     @Override
-    public Optional<ItemStack> unprepped(ItemStack stack) {
+    protected Optional<ItemStack> unprepped(ItemStack stack) {
         return items().isEmpty() && fryingRecipe(stack).isPresent() ? Optional.empty() : super.unprepped(stack);
     }
 

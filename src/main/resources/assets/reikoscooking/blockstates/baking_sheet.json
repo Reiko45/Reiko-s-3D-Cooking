@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/baking_sheet"},"facing=east":{"model":"reikoscooking:block/baking_sheet","y":90},"facing=south":{"model":"reikoscooking:block/baking_sheet","y":180},"facing=west":{"model":"reikoscooking:block/baking_sheet","y":270}}}

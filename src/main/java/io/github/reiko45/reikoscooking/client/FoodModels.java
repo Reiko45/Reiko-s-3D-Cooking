@@ -3,9 +3,15 @@ package io.github.reiko45.reikoscooking.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.reiko45.reikoscooking.ReikosCooking;
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.PlacedToolBlock;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -42,8 +48,25 @@ public final class FoodModels {
     public static final ModelResourceLocation WHISK = model("utensil/whisk");
     public static final ModelResourceLocation PESTLE = model("utensil/pestle");
     public static final ModelResourceLocation ROLLING_PIN = model("utensil/rolling_pin");
-    /** The baking dish, as it's seen in the oven. */
-    public static final ModelResourceLocation BAKEWARE = model("block/bakeware");
+    // Food in a tin, each where it is in the tin. All of these are grey.
+    /** Dough as it's pressed out in a pie dish: before the first stroke, and after each one. */
+    static final List<ModelResourceLocation> PIE_DOUGH = models("food/pie_dough_", 4);
+    /** The top of a pie, after each of the strokes that lay it. */
+    static final List<ModelResourceLocation> PIE_TOP = models("food/pie_top_", 2);
+    static final List<ModelResourceLocation> PIZZA_DOUGH = models("food/pizza_dough_", 4);
+    /** A loaf after each of the strokes that shape it. */
+    static final List<ModelResourceLocation> LOAF_DOUGH = models("food/loaf_dough_", 3);
+    static final ModelResourceLocation LOAF = model("food/loaf");
+    static final ModelResourceLocation CAKE = model("food/cake");
+    /** One muffin in its paper case, for the cup in the middle, as batter and baked. */
+    static final ModelResourceLocation MUFFIN_BATTER = model("food/muffin_batter");
+    static final ModelResourceLocation MUFFIN = model("food/muffin");
+    static final ModelResourceLocation COOKIE_DOUGH = model("food/cookie_dough");
+    static final ModelResourceLocation COOKIE = model("food/cookie");
+
+    /** The baking dish and the tins, as they're seen in the oven. */
+    static final Map<CookingTool, ModelResourceLocation> TINS = Arrays.stream(CookingTool.values()).filter(CookingTool::isTin)
+            .collect(Collectors.toMap(tin -> tin, tin -> model("block/" + tin.getSerializedName()), (a, b) -> a, () -> new EnumMap<>(CookingTool.class)));
 
     private FoodModels() {
     }
@@ -52,6 +75,11 @@ public final class FoodModels {
         ModelResourceLocation model = ModelResourceLocation.standalone(ReikosCooking.id(path));
         ALL.add(model);
         return model;
+    }
+
+    /** {@code count} models that are numbered from 1. */
+    private static List<ModelResourceLocation> models(String path, int count) {
+        return IntStream.rangeClosed(1, count).mapToObj(number -> model(path + number)).toList();
     }
 
     static void register(ModelEvent.RegisterAdditional event) {

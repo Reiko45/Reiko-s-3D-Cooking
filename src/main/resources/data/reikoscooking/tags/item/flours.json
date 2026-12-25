@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#reikoscooking:doughs",
+    { "id": "#c:batter", "required": false },
+    { "id": "#c:flour", "required": false },
+    { "id": "reikosfarming:flour", "required": false }
+  ]
+}

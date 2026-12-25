@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/loaf_tin"},"facing=east":{"model":"reikoscooking:block/loaf_tin","y":90},"facing=south":{"model":"reikoscooking:block/loaf_tin","y":180},"facing=west":{"model":"reikoscooking:block/loaf_tin","y":270}}}

@@ -173,9 +173,14 @@ public abstract class VesselBlockEntity extends PlacedToolBlockEntity {
     }
 
     /** The first food that has to be peeled or cut before {@code stack} can go in: either that or something that's in here already. */
-    public Optional<ItemStack> unprepped(ItemStack stack) {
+    protected Optional<ItemStack> unprepped(ItemStack stack) {
         return kind().isHeated() && Prepping.isRequired() ? with(stack).stream().filter(food -> Prepping.next(food).isPresent()).findFirst()
                 : Optional.empty();
+    }
+
+    /** Why {@code stack} can't go in yet, though it {@link #suits}. Empty if it can. */
+    public Optional<Component> refusal(ItemStack stack) {
+        return unprepped(stack).map(Prepping::instructions);
     }
 
     /** The ingredients with {@code stack} as another one. */
@@ -185,7 +190,7 @@ public abstract class VesselBlockEntity extends PlacedToolBlockEntity {
         return with;
     }
 
-    /** Puts one of {@code stack} in. Check {@link #suits} and {@link #unprepped} first. */
+    /** Puts one of {@code stack} in. Check {@link #suits} and {@link #refusal} first. */
     public void add(ItemStack stack) {
         items.add(stack.copyWithCount(1));
         itemsChanged();

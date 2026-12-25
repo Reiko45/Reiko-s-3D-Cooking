@@ -78,8 +78,13 @@ public final class ModRegistries {
             properties -> new SimmerBlock(CookingTool.SAUCEPAN, properties), MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<SimmerBlock> POT = tool(CookingTool.POT,
             properties -> new SimmerBlock(CookingTool.POT, properties), MapColor.COLOR_RED, SoundType.LANTERN);
-    public static final DeferredBlock<BakewareBlock> BAKEWARE =
-            tool(CookingTool.BAKEWARE, BakewareBlock::new, MapColor.COLOR_BLUE, SoundType.DECORATED_POT);
+    public static final DeferredBlock<BakewareBlock> BAKEWARE = tin(CookingTool.BAKEWARE, MapColor.COLOR_BLUE, SoundType.DECORATED_POT);
+    public static final DeferredBlock<BakewareBlock> PIE_DISH = tin(CookingTool.PIE_DISH, MapColor.TERRACOTTA_WHITE, SoundType.DECORATED_POT);
+    public static final DeferredBlock<BakewareBlock> CAKE_TIN = tin(CookingTool.CAKE_TIN, MapColor.METAL, SoundType.LANTERN);
+    public static final DeferredBlock<BakewareBlock> MUFFIN_TIN = tin(CookingTool.MUFFIN_TIN, MapColor.METAL, SoundType.LANTERN);
+    public static final DeferredBlock<BakewareBlock> LOAF_TIN = tin(CookingTool.LOAF_TIN, MapColor.COLOR_GRAY, SoundType.LANTERN);
+    public static final DeferredBlock<BakewareBlock> BAKING_SHEET = tin(CookingTool.BAKING_SHEET, MapColor.METAL, SoundType.LANTERN);
+    public static final DeferredBlock<BakewareBlock> PIZZA_PAN = tin(CookingTool.PIZZA_PAN, MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<HandToolBlock> MIXING_BOWL = tool(CookingTool.MIXING_BOWL,
             properties -> new HandToolBlock(CookingTool.MIXING_BOWL, properties), MapColor.METAL, SoundType.LANTERN);
     public static final DeferredBlock<HandToolBlock> JUICER = tool(CookingTool.JUICER,
@@ -99,7 +104,8 @@ public final class ModRegistries {
     public static final Supplier<BlockEntityType<SimmerBlockEntity>> SIMMER_BLOCK_ENTITY = BLOCK_ENTITIES.register("simmer",
             () -> BlockEntityType.Builder.of(SimmerBlockEntity::new, SAUCEPAN.get(), POT.get()).build(null));
     public static final Supplier<BlockEntityType<BakewareBlockEntity>> BAKEWARE_BLOCK_ENTITY = BLOCK_ENTITIES.register("bakeware",
-            () -> BlockEntityType.Builder.of(BakewareBlockEntity::new, BAKEWARE.get()).build(null));
+            () -> BlockEntityType.Builder.of(BakewareBlockEntity::new, BAKEWARE.get(), PIE_DISH.get(), CAKE_TIN.get(), MUFFIN_TIN.get(),
+                    LOAF_TIN.get(), BAKING_SHEET.get(), PIZZA_PAN.get()).build(null));
     public static final Supplier<BlockEntityType<HandToolBlockEntity>> HAND_TOOL_BLOCK_ENTITY = BLOCK_ENTITIES.register("hand_tool",
             () -> BlockEntityType.Builder.of(HandToolBlockEntity::new, MIXING_BOWL.get(), JUICER.get(), GRINDER.get(), ROLLER.get()).build(null));
     public static final Supplier<BlockEntityType<StoveBlockEntity>> STOVE_BLOCK_ENTITY = BLOCK_ENTITIES.register("kitchen_stove",
@@ -201,6 +207,10 @@ public final class ModRegistries {
                 .strength(0.5F).sound(sound).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
         TOOLS.put(tool, block);
         return block;
+    }
+
+    private static DeferredBlock<BakewareBlock> tin(CookingTool tin, MapColor color, SoundType sound) {
+        return tool(tin, properties -> new BakewareBlock(tin, properties), color, sound);
     }
 
     private static DeferredItem<Item> patty(Meat meat, String name) {

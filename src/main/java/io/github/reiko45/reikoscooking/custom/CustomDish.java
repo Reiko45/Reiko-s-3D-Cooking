@@ -71,9 +71,16 @@ public record CustomDish(DishKind kind, ItemContainerContents ingredients, Strin
         return stack.getCount() * (dish == null ? 1 : dish.size());
     }
 
-    /** What the dish is about: everything but the seasoning and the bun. If there's nothing else, that. Don't change the stacks. */
+    /**
+     * What the dish is about: everything but the seasoning, the bun, and the dough or batter that it's baked of. If there's
+     * nothing else, that. Don't change the stacks.
+     */
     public List<ItemStack> mains() {
         List<ItemStack> mains = basics().filter(stack -> !stack.is(ModTags.SEASONINGS) && !stack.is(ModRegistries.SLICED_BUN)).toList();
+        if (kind.hasBase()) {
+            List<ItemStack> flavours = mains.stream().filter(stack -> !stack.is(ModTags.BAKING_BASES)).toList();
+            mains = flavours.isEmpty() ? mains : flavours;
+        }
         return mains.isEmpty() ? basics().toList() : mains;
     }
 

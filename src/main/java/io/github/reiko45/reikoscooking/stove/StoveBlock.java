@@ -2,6 +2,7 @@ package io.github.reiko45.reikoscooking.stove;
 
 import com.mojang.serialization.MapCodec;
 import io.github.reiko45.reikoscooking.bakeware.PanContents;
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
@@ -107,7 +108,7 @@ public class StoveBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; // see useWithoutItem
         }
         PanContents contents = stack.get(ModRegistries.PAN_CONTENTS);
-        if (contents != null && hit.getDirection() != Direction.UP && contents.isBakeable(level)
+        if (contents != null && hit.getDirection() != Direction.UP && contents.isBakeable(CookingTool.of(stack).orElse(CookingTool.BAKEWARE), level)
                 && !player.getCooldowns().isOnCooldown(stack.getItem())) {
             if (!level.isClientSide()) {
                 putInOven(stack, state, level, pos, player, stove);

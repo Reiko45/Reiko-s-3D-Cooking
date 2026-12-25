@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#reikoscooking:flours",
+    "minecraft:egg",
+    "minecraft:milk_bucket",
+    { "id": "#c:egg", "required": false },
+    { "id": "#c:milk", "required": false },
+    { "id": "#c:butter", "required": false }
+  ]
+}

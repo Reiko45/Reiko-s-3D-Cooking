@@ -59,10 +59,10 @@ public final class ToolTests {
     public static void toolsStandInForHarvestCrafts(GameTestHelper helper) {
         for (CookingTool tool : CookingTool.values()) {
             ItemStack stack = new ItemStack(tool.item());
-            helper.assertTrue(stack.is(tool.tag()), tool + " should be in HarvestCraft's tag for it");
+            helper.assertTrue(stack.is(tool.tag()), tool + " should be in the tag for it");
             helper.assertTrue(stack.getCraftingRemainingItem().is(tool.item()), tool + " shouldn't be used up");
-            helper.assertTrue(BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(item -> CookingTool.ofHarvestCraft(item).equals(
-                    CookingTool.of(stack))).count() == 1, tool + " should take the place of one of HarvestCraft's");
+            helper.assertValueEqual(BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(item -> CookingTool.ofHarvestCraft(item).equals(
+                    CookingTool.of(stack))).count(), tool.isTin() && tool != CookingTool.BAKEWARE ? 0L : 1L, "HarvestCraft tools that became a " + tool);
         }
         helper.succeed();
     }

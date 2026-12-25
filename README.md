@@ -33,13 +33,13 @@ There are no menus. Set a cooking tool down like a block, then right-click it:
 | Cutting Board | Chop with a **Kitchen Knife** (an iron ingot over a stick), or any other mod's knife |
 | Skillet | Set it on something hot and flip the food with an empty hand, so that both sides cook. Take it out before it burns |
 | Pot, Saucepan | Set it on something hot and stir with an empty hand. If it isn't stirred for 12 seconds, it burns, and it smokes before it does |
-| Baking Dish | Pick the filled dish up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
+| Baking Dish and the [baking tins](#baking) | Pick it up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
 | Mixing Bowl, Juicer, Mortar and Pestle, Rolling Pin | Whisk, squeeze, grind or roll with an empty hand, 4 to 6 times |
 
 ### Prepping food
 
-Vegetables, fruit, mushrooms, meat and fish have to be prepped before they go in a Skillet, Saucepan, Pot or Baking Dish.
-If something isn't ready, the pan says what to do with it.
+Vegetables, fruit, mushrooms, meat and fish have to be prepped before they go in a Skillet, Saucepan, Pot, Baking Dish or
+baking tin. If something isn't ready, the pan says what to do with it.
 
 1. Lay it on the Cutting Board. Up to eight of the same go at once.
 2. If it has a skin, like a potato, a carrot or an onion, peel it with a **Vegetable Peeler** (two iron nuggets side by
@@ -55,6 +55,23 @@ itself stays whole. The other tools, and burgers, take food either way.
 
 To cook whole food again, set `requirePrep = false` in `config/reikoscooking-common.toml` or in the mod's Config screen.
 
+### Baking
+
+Everything is baked in what it would be baked in at home, and shaped by hand first. Each step is a few right-clicks with
+an empty hand.
+
+| Tin | For | By hand |
+|---|---|---|
+| Pie Dish | Pies and tarts | Put dough in first and press it out. Add the filling, then lay the lattice on top |
+| Pizza Pan | Pizzas | Put dough on first and stretch it out. Then add the toppings |
+| Cake Tin | Cakes and cheesecakes | Put everything in, then smooth it out |
+| Muffin Tin | Muffins, cupcakes and small tarts | Put everything in, then spoon it into the six cups |
+| Loaf Tin | Bread, meatloaf and loaf cakes | Put everything in, then shape the loaf |
+| Baking Sheet | Cookies, buns, pastries, chips and roasted vegetables | Put everything on, then lay it out |
+| Baking Dish | Casseroles, lasagna, cobblers and roasts | Nothing: it's ready as soon as everything is in |
+
+When it's ready for the oven, one more click picks it up. If you fill the wrong tin, it says which one the dish needs.
+
 ### The stove
 
 The **Kitchen Stove** is made from a furnace with iron ingots on both sides and above, and one under each side. Fill
@@ -63,7 +80,7 @@ over everything that Reiko's Farming's Griddle works on, but only the stove has 
 
 ### The tools
 
-They're modelled on real ones, and take the place of HarvestCraft's, which can't be made any more:
+They're modelled on real ones. All but the six baking tins take the place of HarvestCraft's, which can't be made any more:
 
 | Tool | Looks like | Made from |
 |---|---|---|
@@ -72,6 +89,12 @@ They're modelled on real ones, and take the place of HarvestCraft's, which can't
 | Saucepan | Stainless steel with a riveted handle | `NII` over an iron ingot in the middle |
 | Pot | Red enamelled iron, cream inside | `I I` over `IDI`: iron ingots and red dye (D) |
 | Baking Dish | Blue glazed stoneware | `BDB` over `BBB`: bricks (B) and blue dye (D) |
+| Pie Dish | White fluted porcelain | `BWB` over `BBB`: bricks (B) and white dye (W) |
+| Cake Tin | A steel springform with a clasp, dark inside | `N N` over `III`: iron nuggets (N) and iron ingots (I) |
+| Muffin Tin | Dark steel with six cups | `NNN` over `III` |
+| Loaf Tin | Dark steel | `I I` over `NNN` |
+| Baking Sheet | Aluminium, lined with parchment | `PPP` over `III`: paper (P) and iron ingots |
+| Pizza Pan | Aluminium, full of holes | An iron ingot with a nugget on each of its four sides |
 | Mixing Bowl | Stainless steel, with a balloon whisk | `NSN` over an iron ingot in the middle |
 | Juicer | Pressed glass | A glass block over a row of three |
 | Mortar and Pestle | Speckled granite | A stick in the top left corner, `A A` below it, then an andesite (A) in the middle |
@@ -98,7 +121,9 @@ says what you are making, such as a Beef, Potato and Carrot Stew, and from then 
 
 - **The tool decides the kind of dish:** the Cutting Board makes salads, and burgers if you start with a Sliced Bun; the
   Skillet stir-fries, the Saucepan soups, the Pot stews, the Baking Dish bakes, the Mixing Bowl mixes, the Juicer
-  juices, the Mortar and Pestle spreads and the Rolling Pin rolls.
+  juices, the Mortar and Pestle spreads and the Rolling Pin rolls. The tins make pies, pizzas, cakes, muffins and
+  loaves. The Baking Sheet makes cookies if there is dough, batter or flour in it, and otherwise roasts.
+- **Pies and pizzas need dough,** and cakes and muffins need dough, batter or flour.
 - **The ingredients decide the rest:** the dish is named after them and has their colours. It feeds as much as they do,
   cooked if it was on the heat, plus a tenth for each different one, shared out over a few portions. Effects are shared
   out too.
@@ -136,6 +161,14 @@ examples of the last three. A dish looks like this:
   "ingredients": [{ "tag": "c:crops/carrot" }, { "item": "minecraft:potato" }],
   "result": { "id": "minecraft:rabbit_stew" }
 }
+```
+
+Which tin a dish is baked in is in `data/reikoscooking/baking_tins.json`. A data pack can have that file too, with only the
+dishes it adds or moves. The tins are `pie_dish`, `cake_tin`, `muffin_tin`, `loaf_tin`, `baking_sheet` and `pizza_pan`, and
+`bakeware` is the Baking Dish, which every other dish is made in:
+
+```json
+{ "muffin_tin": ["pamhc2foodcore:applemuffinitem"], "bakeware": ["pamhc2foodextended:lasagnaitem"] }
 ```
 
 How a food is prepped is in the data map `data/reikoscooking/data_maps/item/prep.json`. Another data pack's file with that

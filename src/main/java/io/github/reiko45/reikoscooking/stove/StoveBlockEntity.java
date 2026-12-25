@@ -1,6 +1,7 @@
 package io.github.reiko45.reikoscooking.stove;
 
 import io.github.reiko45.reikoscooking.bakeware.PanContents;
+import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The fuel in a stove's firebox and the baking dish in its oven. The fuel only burns down while the stove is lit. */
+/** The fuel in a stove's firebox and the baking dish or tin in its oven. The fuel only burns down while the stove is lit. */
 public class StoveBlockEntity extends BlockEntity {
     /** How much burning the firebox holds, in ticks: eight pieces of coal. Bigger fuel still goes in, as long as there's room for any. */
     public static final int CAPACITY = 8 * 1600;
@@ -51,6 +52,11 @@ public class StoveBlockEntity extends BlockEntity {
         return pan;
     }
 
+    /** What kind of tin is in the oven. */
+    public CookingTool tin() {
+        return CookingTool.of(pan).orElse(CookingTool.BAKEWARE);
+    }
+
     /** How many ticks the baking dish has baked. Clients only hear when it's done and when it's burnt. */
     public int baked() {
         return baked;
@@ -68,7 +74,7 @@ public class StoveBlockEntity extends BlockEntity {
         ItemStack taken = pan;
         PanContents contents = taken.get(ModRegistries.PAN_CONTENTS);
         if (contents != null && level != null) {
-            taken.set(ModRegistries.PAN_CONTENTS, contents.bakedFor(baked, level));
+            taken.set(ModRegistries.PAN_CONTENTS, contents.bakedFor(tin(), baked, level));
         }
         pan = ItemStack.EMPTY;
         baked = 0;

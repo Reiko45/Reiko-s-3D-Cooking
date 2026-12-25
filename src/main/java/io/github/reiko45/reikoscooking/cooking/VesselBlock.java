@@ -1,6 +1,5 @@
 package io.github.reiko45.reikoscooking.cooking;
 
-import io.github.reiko45.reikoscooking.prep.Prepping;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -45,6 +44,11 @@ public abstract class VesselBlock extends PlacedToolBlock {
     /** What an empty hand does to ingredients that make a dish. */
     protected abstract void work(BlockState state, ServerLevel level, BlockPos pos, Player player);
 
+    /** Shapes the ingredients by hand, before or after they're all there. Returns whether there was anything to shape. */
+    protected boolean shape(VesselBlockEntity vessel, ServerLevel level, BlockPos pos, Player player) {
+        return false;
+    }
+
     /** Whether the ingredients are all there, so that they can be worked. */
     protected boolean isComplete(VesselBlockEntity vessel) {
         return vessel.recipe().isPresent();
@@ -69,10 +73,10 @@ public abstract class VesselBlock extends PlacedToolBlock {
         if (!vessel.suits(stack)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // the item does what it normally does
         }
-        Optional<ItemStack> unprepped = vessel.unprepped(stack);
-        if (unprepped.isPresent()) {
+        Optional<Component> refusal = vessel.refusal(stack);
+        if (refusal.isPresent()) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Prepping.instructions(unprepped.get()), true);
+                player.displayClientMessage(refusal.get(), true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -106,6 +110,8 @@ public abstract class VesselBlock extends PlacedToolBlock {
             } else {
                 tell(player, "reikoscooking.vessel.too_late");
             }
+        } else if (shape(vessel, serverLevel, pos, player)) {
+            // That was all for now.
         } else if (isComplete(vessel)) {
             work(state, serverLevel, pos, player);
         } else {

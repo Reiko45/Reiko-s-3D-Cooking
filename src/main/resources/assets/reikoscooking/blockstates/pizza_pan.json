@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"reikoscooking:block/pizza_pan"},"facing=east":{"model":"reikoscooking:block/pizza_pan","y":90},"facing=south":{"model":"reikoscooking:block/pizza_pan","y":180},"facing=west":{"model":"reikoscooking:block/pizza_pan","y":270}}}

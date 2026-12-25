@@ -251,11 +251,11 @@ public final class KitchenTests {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             click(helper, player, BASE, Direction.NORTH, NOTHING);
             helper.assertTrue(stove.pan().isEmpty(), "the oven should be empty");
-            helper.assertTrue(contents(player.getMainHandItem()).dishStack().is(Items.BREAD), "it should have baked into bread");
+            helper.assertTrue(contents(player.getMainHandItem()).dishStack().is(foodCore("chocolatecaramelfudgeitem")), "it should have baked into fudge");
             click(helper, player, BASE, afterAMoment(player));
             helper.assertBlockPresent(ModRegistries.BAKEWARE.get(), TOP);
             click(helper, player, TOP, NOTHING);
-            assertHas(helper, player, Items.BREAD);
+            assertHas(helper, player, foodCore("chocolatecaramelfudgeitem"));
             helper.assertFalse(helper.<BakewareBlockEntity>getBlockEntity(TOP).tool().has(ModRegistries.PAN_CONTENTS), "the baking dish should be empty");
             helper.succeed();
         });
@@ -279,16 +279,17 @@ public final class KitchenTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Item bakeware = CookingTool.BAKEWARE.item();
         click(helper, player, BASE, new ItemStack(bakeware));
-        click(helper, player, TOP, new ItemStack(foodCore("doughitem")));
+        click(helper, player, TOP, new ItemStack(foodCore("chocolatebaritem")));
+        click(helper, player, TOP, new ItemStack(foodCore("caramelitem")));
         click(helper, player, TOP, NOTHING);
         ItemStack filled = afterAMoment(player);
         helper.assertBlockPresent(Blocks.AIR, TOP);
-        helper.assertValueEqual(contents(filled).itemList().size(), 1, "dough carried");
+        helper.assertValueEqual(contents(filled).itemList().size(), 2, "ingredients carried");
         helper.assertEntityNotPresent(EntityType.ITEM);
         click(helper, player, BASE, filled);
         helper.getLevel().destroyBlock(helper.absolutePos(TOP), true);
         helper.assertItemEntityCountIs(bakeware, TOP, 2.0, 1);
-        helper.assertItemEntityCountIs(foodCore("doughitem"), TOP, 2.0, 1);
+        helper.assertItemEntityCountIs(foodCore("caramelitem"), TOP, 2.0, 1);
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                 new AABB(helper.absolutePos(TOP)).inflate(2.0)).stream().noneMatch(item -> item.getItem().has(ModRegistries.PAN_CONTENTS)),
                 "the baking dish should drop empty");
@@ -297,12 +298,13 @@ public final class KitchenTests {
 
     // --- Helpers
 
-    /** Puts a baking dish with dough in it into a lit oven. */
+    /** Puts a baking dish of fudge into a lit oven. */
     private static StoveBlockEntity bake(GameTestHelper helper) {
         StoveBlockEntity stove = Kitchen.stove(helper, true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, BASE, new ItemStack(Ingredient.of(CookingTool.BAKEWARE.tag()).getItems()[0].getItem()));
-        click(helper, player, TOP, new ItemStack(foodCore("doughitem")));
+        click(helper, player, TOP, new ItemStack(foodCore("chocolatebaritem")));
+        click(helper, player, TOP, new ItemStack(foodCore("caramelitem")));
         click(helper, player, TOP, NOTHING);
         helper.assertBlockPresent(Blocks.AIR, TOP);
         click(helper, player, BASE, Direction.NORTH, afterAMoment(player));

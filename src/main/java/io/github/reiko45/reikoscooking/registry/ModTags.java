@@ -15,6 +15,12 @@ public final class ModTags {
     public static final TagKey<Item> KNIVES = common("tools/knife");
     /** What peels food on a cutting board. */
     public static final TagKey<Item> PEELERS = common("tools/peeler");
+    /** What a pie or a pizza is made on. */
+    public static final TagKey<Item> DOUGHS = TagKey.create(Registries.ITEM, ReikosCooking.id("doughs"));
+    /** What bakes into bread, cake or cookies: dough, batter and flour. */
+    public static final TagKey<Item> FLOURS = TagKey.create(Registries.ITEM, ReikosCooking.id("flours"));
+    /** What pies, cakes, cookies and such aren't named after: dough, batter and what goes into them. */
+    public static final TagKey<Item> BAKING_BASES = TagKey.create(Registries.ITEM, ReikosCooking.id("baking_bases"));
     /** Sauces, which are spread on as a layer. */
     public static final TagKey<Item> CONDIMENTS = common("condiments");
 
