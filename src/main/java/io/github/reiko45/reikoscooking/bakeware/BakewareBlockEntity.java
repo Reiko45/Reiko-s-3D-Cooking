@@ -44,8 +44,8 @@ public class BakewareBlockEntity extends VesselBlockEntity {
     }
 
     @Override
-    public boolean accepts(ItemStack stack) {
-        return baked == 0 && super.accepts(stack);
+    public boolean suits(ItemStack stack) {
+        return baked == 0 && super.suits(stack);
     }
 
     /** Only while it's as good as raw. */

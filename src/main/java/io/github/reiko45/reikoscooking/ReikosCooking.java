@@ -7,6 +7,7 @@ import io.github.reiko45.reikoscooking.cooking.HandCooking;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.custom.DishCommand;
 import io.github.reiko45.reikoscooking.network.CookingNetwork;
+import io.github.reiko45.reikoscooking.prep.FoodPrep;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +20,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.slf4j.Logger;
 
 /** Entry point for Reiko's 3D Cooking. */
@@ -33,6 +35,7 @@ public final class ReikosCooking {
         ModRegistries.register(modEventBus);
         modEventBus.addListener(EventPriority.LOWEST, ReikosCooking::hideHarvestCraftsTools);
         modEventBus.addListener(CookingNetwork::register);
+        modEventBus.addListener((RegisterDataMapTypesEvent event) -> event.register(FoodPrep.DATA_MAP));
         NeoForge.EVENT_BUS.addListener(HandCooking::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(HandCooking::onServerStarted);
         NeoForge.EVENT_BUS.addListener(DishCommand::register);

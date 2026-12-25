@@ -43,7 +43,7 @@ final class CookingCategory extends AbstractRecipeCategory<CookingPage> {
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, CookingPage page, IFocusGroup focuses) {
-        builder.addText(Component.translatable("reikoscooking.jei." + tool.getSerializedName()), WIDTH, TEXT_HEIGHT).setPosition(0, TEXT_TOP)
+        builder.addText(Component.translatable("reikoscooking.jei." + page.how()), WIDTH, TEXT_HEIGHT).setPosition(0, TEXT_TOP)
                 .setColor(0xFF606060);
     }
 

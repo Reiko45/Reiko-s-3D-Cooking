@@ -2,6 +2,9 @@ package io.github.reiko45.reikoscooking.client;
 
 import io.github.reiko45.reikoscooking.cooking.Meat;
 import io.github.reiko45.reikoscooking.custom.CustomDish;
+import io.github.reiko45.reikoscooking.prep.FoodPrep;
+import io.github.reiko45.reikoscooking.prep.PreppedFood;
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.skillet.Frying;
 import java.util.Arrays;
@@ -9,6 +12,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,6 +54,9 @@ final class FoodColors {
         if (dish != null) {
             return mix(dish.mains());
         }
+        if (stack.has(ModRegistries.PREPPED)) {
+            return of(Prepping.food(stack));
+        }
         return COLORS.computeIfAbsent(stack.getItem(), item -> mainColor(Minecraft.getInstance().getItemRenderer()
                 .getModel(stack, null, null, 0).getParticleIcon()));
     }
@@ -59,6 +66,13 @@ final class FoodColors {
         Level level = Minecraft.getInstance().level;
         if (level == null || stack.has(ModRegistries.CUSTOM_DISH)) {
             return stack;
+        }
+        PreppedFood prepped = stack.get(ModRegistries.PREPPED);
+        if (prepped != null) {
+            ItemStack whole = cooked(new ItemStack(prepped.food()));
+            ItemStack cooked = stack.copy();
+            cooked.set(ModRegistries.PREPPED, new PreppedFood(whole.getItemHolder(), prepped.peel(), prepped.cut()));
+            return cooked;
         }
         ItemStack cooked = COOKED.computeIfAbsent(stack.getItem(), item -> level.getRecipeManager()
                 .getRecipeFor(RecipeType.SMOKING, new SingleRecipeInput(stack), level)
@@ -82,6 +96,26 @@ final class FoodColors {
         ItemStack main = mains.get((part - 1) % mains.size());
         int color = dish.kind().isHeated() ? FastColor.ARGB32.lerp(0.08F, of(cooked(main)), BROWNED) : of(main);
         return part <= mains.size() ? color : FastColor.ARGB32.lerp(0.12F * part, color, part % 2 == 0 ? FoodModels.WHITE : DARK);
+    }
+
+    /**
+     * The colour of one part of a peeled or cut food: 0 is its outside, 1 its flesh, 2 its core, seeds or
+     * fat, and 3 skin that hangs on to it. Without its skin, the outside is nearly the colour of the flesh.
+     */
+    static int ofPrepped(ItemStack stack, int part) {
+        PreppedFood prepped = stack.get(ModRegistries.PREPPED);
+        if (prepped == null || part < 0) {
+            return FoodModels.WHITE;
+        }
+        FoodPrep prep = prepped.food().getData(FoodPrep.DATA_MAP);
+        int skin = Optional.ofNullable(prep).flatMap(FoodPrep::skin).orElseGet(() -> of(stack));
+        int flesh = Optional.ofNullable(prep).flatMap(FoodPrep::flesh).orElseGet(() -> FastColor.ARGB32.lerp(0.35F, skin, FoodModels.WHITE));
+        return switch (part) {
+            case 0 -> prepped.peel().isPresent() ? FastColor.ARGB32.lerp(0.12F, flesh, skin) : skin;
+            case 1 -> flesh;
+            case 3 -> skin;
+            default -> Optional.ofNullable(prep).flatMap(FoodPrep::core).orElseGet(() -> FastColor.ARGB32.lerp(0.35F, flesh, FoodModels.WHITE));
+        };
     }
 
     /**

@@ -1,5 +1,7 @@
 package io.github.reiko45.reikoscooking.cooking;
 
+import io.github.reiko45.reikoscooking.prep.Prepping;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,6 +50,11 @@ public abstract class VesselBlock extends PlacedToolBlock {
         return vessel.recipe().isPresent();
     }
 
+    /** What players are told when an ingredient went in: what it all makes, or what it could become with more. */
+    protected Component describe(VesselBlockEntity vessel) {
+        return isComplete(vessel) ? vessel.describeRecipe().orElse(Component.empty()) : vessel.hint();
+    }
+
     /** Runs when an ingredient went in. */
     protected void playAddSound(Level level, BlockPos pos) {
         level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);
@@ -59,14 +66,21 @@ public abstract class VesselBlock extends PlacedToolBlock {
         if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; // see useWithoutItem
         }
-        if (!vessel.accepts(stack)) {
+        if (!vessel.suits(stack)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // the item does what it normally does
+        }
+        Optional<ItemStack> unprepped = vessel.unprepped(stack);
+        if (unprepped.isPresent()) {
+            if (!level.isClientSide()) {
+                player.displayClientMessage(Prepping.instructions(unprepped.get()), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (!level.isClientSide()) {
             vessel.add(stack);
             stack.consume(1, player);
             playAddSound(level, pos);
-            player.displayClientMessage(isComplete(vessel) ? vessel.describeRecipe().orElse(Component.empty()) : vessel.hint(), true);
+            player.displayClientMessage(describe(vessel), true);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -80,8 +94,7 @@ public abstract class VesselBlock extends PlacedToolBlock {
             return InteractionResult.SUCCESS;
         }
         if (vessel.isFinished()) {
-            vessel.takeAll().forEach(player.getInventory()::placeItemBackInInventory);
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.2F);
+            takeAll(vessel, level, pos, player);
         } else if (vessel.items().isEmpty()) {
             tell(player, "reikoscooking.vessel.empty");
         } else if (player.isSecondaryUseActive()) {
@@ -106,6 +119,11 @@ public abstract class VesselBlock extends PlacedToolBlock {
         player.displayClientMessage(vessel.startOwn()
                 .<Component>map(recipe -> Component.translatable("reikoscooking.vessel.own", recipe.result().getHoverName()))
                 .orElseGet(vessel::hint), true);
+    }
+
+    protected static void takeAll(VesselBlockEntity vessel, Level level, BlockPos pos, Player player) {
+        vessel.takeAll().forEach(player.getInventory()::placeItemBackInInventory);
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.2F);
     }
 
     protected static void tell(Player player, String key) {

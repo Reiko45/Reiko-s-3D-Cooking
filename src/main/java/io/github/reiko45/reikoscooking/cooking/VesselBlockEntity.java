@@ -2,6 +2,7 @@ package io.github.reiko45.reikoscooking.cooking;
 
 import io.github.reiko45.reikoscooking.custom.CustomCooking;
 import io.github.reiko45.reikoscooking.custom.DishKind;
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -162,10 +163,19 @@ public abstract class VesselBlockEntity extends PlacedToolBlockEntity {
         return container.isEmpty() && food != null ? food.usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY) : container;
     }
 
-    /** Whether {@code stack} can go in with what's already there: some dish has all of it, or it can be part of a dish of the player's own. */
-    public boolean accepts(ItemStack stack) {
+    /**
+     * Whether {@code stack} goes with what's already there: some dish has all of it, or it can be part of a dish of the
+     * player's own. It may still have to be prepped first.
+     */
+    public boolean suits(ItemStack stack) {
         return level != null && !stack.isEmpty() && !isFinished() && items.size() < DishRecipe.MAX_INGREDIENTS
                 && (DishBook.canStart(level, kind(), with(stack)) || CustomCooking.canAdd(level, items, stack));
+    }
+
+    /** The first food that has to be peeled or cut before {@code stack} can go in: either that or something that's in here already. */
+    public Optional<ItemStack> unprepped(ItemStack stack) {
+        return kind().isHeated() && Prepping.isRequired() ? with(stack).stream().filter(food -> Prepping.next(food).isPresent()).findFirst()
+                : Optional.empty();
     }
 
     /** The ingredients with {@code stack} as another one. */
@@ -175,7 +185,7 @@ public abstract class VesselBlockEntity extends PlacedToolBlockEntity {
         return with;
     }
 
-    /** Puts one of {@code stack} in. Check {@link #accepts} first. */
+    /** Puts one of {@code stack} in. Check {@link #suits} and {@link #unprepped} first. */
     public void add(ItemStack stack) {
         items.add(stack.copyWithCount(1));
         itemsChanged();

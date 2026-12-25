@@ -3,6 +3,7 @@ package io.github.reiko45.reikoscooking.custom;
 import io.github.reiko45.reikoscooking.Config;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.DishRecipe;
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.registry.ModTags;
 import java.util.ArrayList;
@@ -47,7 +48,8 @@ public final class CustomCooking {
 
     /** Whether players can cook with {@code stack}: it's food, or some recipe for a cooking tool asks for it. */
     public static boolean isIngredient(Level level, ItemStack stack) {
-        return !stack.is(ModTags.NOT_INGREDIENTS) && (stack.has(DataComponents.FOOD) || DishBook.isIngredient(level, stack));
+        ItemStack food = Prepping.food(stack);
+        return !food.is(ModTags.NOT_INGREDIENTS) && (food.has(DataComponents.FOOD) || DishBook.isIngredient(level, food));
     }
 
     /** Whether {@code stack} can go in with {@code items}, whatever they make. */
@@ -56,8 +58,9 @@ public final class CustomCooking {
                 && items.stream().mapToInt(CustomDish::sizeOf).sum() + CustomDish.sizeOf(stack.copyWithCount(1)) <= MAX_SIZE;
     }
 
-    /** The dish that a player makes of {@code items}, or nothing if some of them can't be cooked with. */
-    public static Optional<DishRecipe> recipe(Level level, DishKind kind, List<ItemStack> items) {
+    /** The dish that a player makes of {@code ingredients}, or nothing if some of them can't be cooked with. */
+    public static Optional<DishRecipe> recipe(Level level, DishKind kind, List<ItemStack> ingredients) {
+        List<ItemStack> items = Prepping.foods(ingredients);
         if (!Config.CUSTOM_DISHES.get() || items.isEmpty() || !items.stream().allMatch(stack -> isIngredient(level, stack))) {
             return Optional.empty();
         }

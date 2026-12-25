@@ -12,27 +12,25 @@ import net.minecraft.util.StringRepresentable;
 
 /** The kinds of dish that players can make up themselves: one for each cooking tool, and burgers besides salads for the cutting board. */
 public enum DishKind implements StringRepresentable {
-    SALAD(CookingTool.CUTTING_BOARD, false),
-    BURGER(CookingTool.CUTTING_BOARD, false),
-    STIR_FRY(CookingTool.SKILLET, true),
-    SOUP(CookingTool.SAUCEPAN, true),
-    STEW(CookingTool.POT, true),
-    BAKE(CookingTool.BAKEWARE, true),
-    MIX(CookingTool.MIXING_BOWL, false),
-    JUICE(CookingTool.JUICER, false),
-    SPREAD(CookingTool.GRINDER, false),
-    ROLL(CookingTool.ROLLER, false);
+    SALAD(CookingTool.CUTTING_BOARD),
+    BURGER(CookingTool.CUTTING_BOARD),
+    STIR_FRY(CookingTool.SKILLET),
+    SOUP(CookingTool.SAUCEPAN),
+    STEW(CookingTool.POT),
+    BAKE(CookingTool.BAKEWARE),
+    MIX(CookingTool.MIXING_BOWL),
+    JUICE(CookingTool.JUICER),
+    SPREAD(CookingTool.GRINDER),
+    ROLL(CookingTool.ROLLER);
 
     public static final Codec<DishKind> CODEC = StringRepresentable.fromEnum(DishKind::values);
     public static final StreamCodec<ByteBuf, DishKind> STREAM_CODEC = ByteBufCodecs.idMapper(
             ByIdMap.continuous(DishKind::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO), DishKind::ordinal);
 
     private final CookingTool tool;
-    private final boolean heated;
 
-    DishKind(CookingTool tool, boolean heated) {
+    DishKind(CookingTool tool) {
         this.tool = tool;
-        this.heated = heated;
     }
 
     /** What {@code tool} makes of ingredients that aren't stacked on a bun. */
@@ -46,7 +44,7 @@ public enum DishKind implements StringRepresentable {
 
     /** Whether making it cooks raw ingredients through. */
     public boolean isHeated() {
-        return heated;
+        return tool.isHeated();
     }
 
     @Override

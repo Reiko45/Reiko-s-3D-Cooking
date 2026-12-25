@@ -120,7 +120,7 @@ public record CustomDish(DishKind kind, ItemContainerContents ingredients, Strin
     }
 
     /** What an ingredient is called in the name of a dish: "Beef" rather than "Raw Beef", if the language file has a name for that. */
-    private static Component nameOf(ItemStack stack) {
+    public static Component nameOf(ItemStack stack) {
         CustomDish dish = stack.get(ModRegistries.CUSTOM_DISH);
         if (dish != null) {
             return dish.title();

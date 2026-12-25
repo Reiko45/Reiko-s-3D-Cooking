@@ -12,6 +12,11 @@ public final class Config {
                     "Reopen the world or run /reload after changing this.")
             .define("craftingGridCooking", false);
 
+    public static final ModConfigSpec.BooleanValue REQUIRE_PREP = BUILDER
+            .comment("Vegetables, fruit and meat have to be peeled and cut before they go in a pot, a pan or a baking dish.",
+                    "When false, those take whole food too.")
+            .define("requirePrep", true);
+
     public static final ModConfigSpec.BooleanValue CUSTOM_DISHES = BUILDER
             .comment("Let players cook any mix of food into a dish of their own, and save it with a recipe card.",
                     "When false, cooking tools only take what some recipe asks for.")

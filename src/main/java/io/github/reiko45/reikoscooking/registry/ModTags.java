@@ -13,6 +13,8 @@ public final class ModTags {
     public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, ReikosCooking.id("heat_sources"));
     /** What chops on a cutting board. */
     public static final TagKey<Item> KNIVES = common("tools/knife");
+    /** What peels food on a cutting board. */
+    public static final TagKey<Item> PEELERS = common("tools/peeler");
     /** Sauces, which are spread on as a layer. */
     public static final TagKey<Item> CONDIMENTS = common("condiments");
 

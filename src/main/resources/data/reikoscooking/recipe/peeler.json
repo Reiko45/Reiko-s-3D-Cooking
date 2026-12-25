@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["NN", "S "],
+  "key": {
+    "N": { "tag": "c:nuggets/iron" },
+    "S": { "tag": "c:rods/wooden" }
+  },
+  "result": { "id": "reikoscooking:peeler" }
+}

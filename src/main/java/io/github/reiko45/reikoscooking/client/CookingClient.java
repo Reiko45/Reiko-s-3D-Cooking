@@ -6,6 +6,7 @@ import io.github.reiko45.reikoscooking.cooking.CookingTool;
 import io.github.reiko45.reikoscooking.cooking.DishBook;
 import io.github.reiko45.reikoscooking.cooking.ToolPlacing;
 import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
+import io.github.reiko45.reikoscooking.prep.PreppedFood;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -33,6 +34,12 @@ public final class CookingClient {
         modEventBus.addListener((ModelEvent.BakingCompleted event) -> FoodColors.forget());
         modEventBus.addListener((RegisterColorHandlersEvent.Item event) ->
                 ModRegistries.CUSTOM_DISHES.values().forEach(dish -> event.register(FoodColors::ofPart, dish)));
+        modEventBus.addListener((RegisterColorHandlersEvent.Item event) -> event.register(FoodColors::ofPrepped, ModRegistries.PREPPED_FOOD));
+        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ModRegistries.PREPPED_FOOD.get(),
+                ReikosCooking.id("shape"), (stack, level, entity, seed) -> {
+                    PreppedFood prepped = stack.get(ModRegistries.PREPPED);
+                    return prepped == null ? 0.0F : prepped.model() / 100.0F;
+                })));
         modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(ModRegistries.RECIPE_CARD.get(),
                 ReikosCooking.id("written"), (stack, level, entity, seed) -> RecipeCardItem.isBlank(stack) ? 0.0F : 1.0F)));
         RecipeCardItem.askForName = RecipeCardScreen::open;

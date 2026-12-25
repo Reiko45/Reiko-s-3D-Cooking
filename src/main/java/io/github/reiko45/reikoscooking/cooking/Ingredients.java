@@ -1,5 +1,6 @@
 package io.github.reiko45.reikoscooking.cooking;
 
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -17,6 +18,10 @@ public final class Ingredients {
 
     /** {@code wanted} without one ingredient for each of {@code items}, or nothing if some item has no ingredient to itself. */
     public static Optional<List<Ingredient>> missing(List<Ingredient> wanted, List<ItemStack> items) {
+        return without(wanted, Prepping.foods(items));
+    }
+
+    private static Optional<List<Ingredient>> without(List<Ingredient> wanted, List<ItemStack> items) {
         if (items.isEmpty()) {
             return Optional.of(wanted);
         }
@@ -27,7 +32,7 @@ public final class Ingredients {
             if (wanted.get(i).test(items.getFirst())) {
                 List<Ingredient> rest = new ArrayList<>(wanted);
                 rest.remove(i);
-                Optional<List<Ingredient>> found = missing(rest, items.subList(1, items.size()));
+                Optional<List<Ingredient>> found = without(rest, items.subList(1, items.size()));
                 if (found.isPresent()) {
                     return found;
                 }

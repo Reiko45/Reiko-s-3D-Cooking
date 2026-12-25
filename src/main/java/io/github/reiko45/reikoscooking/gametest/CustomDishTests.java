@@ -19,6 +19,7 @@ import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
 import io.github.reiko45.reikoscooking.custom.SavedDishes;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
 import io.github.reiko45.reikoscooking.network.SavedDishPayload;
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlock;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlockEntity;
@@ -61,7 +62,9 @@ public final class CustomDishTests {
     public static void anythingMakesAStew(GameTestHelper helper) {
         SimmerBlockEntity pot = onStove(helper, ModRegistries.POT.get(), true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        fill(helper, player, Items.BEEF, Items.BEEF, Items.SWEET_BERRIES, Items.COOKIE);
+        click(helper, player, TOP, Prepping.finished(new ItemStack(Items.BEEF)));
+        click(helper, player, TOP, Prepping.finished(new ItemStack(Items.BEEF)));
+        fill(helper, player, Items.SWEET_BERRIES, Items.COOKIE);
         helper.assertValueEqual(pot.items().size(), 4, "ingredients in the pot");
         helper.runAtTickTime(20, () -> {
             helper.assertBlockProperty(TOP, SimmerBlock.COOKING, false);
@@ -185,7 +188,8 @@ public final class CustomDishTests {
         Kitchen.stove(helper, true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         click(helper, player, BASE, new ItemStack(CookingTool.BAKEWARE.item()));
-        fill(helper, player, Items.COOKIE, Items.BEEF);
+        fill(helper, player, Items.COOKIE);
+        click(helper, player, TOP, Prepping.finished(new ItemStack(Items.BEEF)));
         click(helper, player, TOP, NOTHING);
         click(helper, player, TOP, NOTHING);
         ItemStack filled = player.getMainHandItem();

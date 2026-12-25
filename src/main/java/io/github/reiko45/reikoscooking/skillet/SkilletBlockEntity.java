@@ -65,8 +65,14 @@ public class SkilletBlockEntity extends VesselBlockEntity {
     }
 
     @Override
-    public boolean accepts(ItemStack stack) {
-        return super.accepts(stack) || items().isEmpty() && fryingRecipe(stack).isPresent();
+    public boolean suits(ItemStack stack) {
+        return super.suits(stack) || items().isEmpty() && fryingRecipe(stack).isPresent();
+    }
+
+    /** A steak or a fillet that's fried by itself stays whole. */
+    @Override
+    public Optional<ItemStack> unprepped(ItemStack stack) {
+        return items().isEmpty() && fryingRecipe(stack).isPresent() ? Optional.empty() : super.unprepped(stack);
     }
 
     /** What comes out: ready once both sides are done, and burnt food once either has burnt. */

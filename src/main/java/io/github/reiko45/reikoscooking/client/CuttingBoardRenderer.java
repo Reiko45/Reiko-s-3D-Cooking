@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.reiko45.reikoscooking.board.CuttingBoardBlockEntity;
 import io.github.reiko45.reikoscooking.cooking.Meat;
+import io.github.reiko45.reikoscooking.prep.Prepping;
 import io.github.reiko45.reikoscooking.registry.ModRegistries;
 import io.github.reiko45.reikoscooking.registry.ModTags;
 import java.util.List;
@@ -68,7 +69,7 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
         } else if (board.isFinished()) {
             LaidItems.draw(board.dish(), ITEM_SIZE, FoodModels.WHITE, pose, buffers, light, overlay);
         } else {
-            LaidItems.drawAll(items, 3.0F * PIXEL, items.size() == 1 ? ITEM_SIZE : 0.36F, FoodModels.WHITE, pose, buffers, light, overlay);
+            LaidItems.drawAll(board.shownItems(), 3.0F * PIXEL, items.size() == 1 ? ITEM_SIZE : 0.36F, FoodModels.WHITE, pose, buffers, light, overlay);
         }
         pose.popPose();
     }
@@ -95,7 +96,8 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
     }
 
     /** Draws one layer standing on the pose's origin, and returns how high it is. */
-    private static float drawLayer(ItemStack item, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    private static float drawLayer(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        ItemStack item = Prepping.food(stack);
         for (Meat meat : Meat.values()) {
             if (item.is(ModRegistries.PATTIES.get(meat))) {
                 return drawPattyLayer(FoodColors.of(meat).done(), pose, buffers, light, overlay);
@@ -115,7 +117,7 @@ public class CuttingBoardRenderer implements BlockEntityRenderer<CuttingBoardBlo
                 return layer.height() * PIXEL;
             }
         }
-        LaidItems.draw(item, ITEM_SIZE, FoodModels.WHITE, pose, buffers, light, overlay);
+        LaidItems.draw(stack, ITEM_SIZE, FoodModels.WHITE, pose, buffers, light, overlay);
         return LaidItems.thickness(ITEM_SIZE);
     }
 

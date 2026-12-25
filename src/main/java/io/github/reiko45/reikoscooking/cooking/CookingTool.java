@@ -26,15 +26,15 @@ import net.minecraft.world.item.crafting.Recipe;
  * crafting recipe with exactly one of those among its ingredients, which says how the dish is made.
  */
 public enum CookingTool implements StringRepresentable {
-    CUTTING_BOARD("cuttingboard"),
-    SKILLET("skillet"),
-    SAUCEPAN("saucepan"),
-    POT("pot"),
-    BAKEWARE("bakeware"),
-    MIXING_BOWL("mixingbowl"),
-    JUICER("juicer"),
-    GRINDER("grinder"),
-    ROLLER("roller");
+    CUTTING_BOARD("cuttingboard", false),
+    SKILLET("skillet", true),
+    SAUCEPAN("saucepan", true),
+    POT("pot", true),
+    BAKEWARE("bakeware", true),
+    MIXING_BOWL("mixingbowl", false),
+    JUICER("juicer", false),
+    GRINDER("grinder", false),
+    ROLLER("roller", false);
 
     public static final Codec<CookingTool> CODEC = StringRepresentable.fromEnum(CookingTool::values);
     public static final StreamCodec<ByteBuf, CookingTool> STREAM_CODEC = ByteBufCodecs.idMapper(
@@ -42,11 +42,21 @@ public enum CookingTool implements StringRepresentable {
 
     private final TagKey<Item> tag;
     private final ResourceLocation harvestCraftsItem;
+    private final boolean heated;
 
-    /** @param harvestCraftsName what HarvestCraft calls the tool in the names of its tag and its item */
-    CookingTool(String harvestCraftsName) {
+    /**
+     * @param harvestCraftsName what HarvestCraft calls the tool in the names of its tag and its item
+     * @param heated whether it's used on a stove or in its oven
+     */
+    CookingTool(String harvestCraftsName, boolean heated) {
         this.tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tool_" + harvestCraftsName));
         this.harvestCraftsItem = ResourceLocation.fromNamespaceAndPath("pamhc2foodcore", harvestCraftsName + "item");
+        this.heated = heated;
+    }
+
+    /** Whether it's used on a stove or in its oven. */
+    public boolean isHeated() {
+        return heated;
     }
 
     /** The shared item tag that recipes ask for this tool by. */

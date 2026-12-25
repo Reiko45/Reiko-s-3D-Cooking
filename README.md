@@ -36,6 +36,27 @@ There are no menus. Set a cooking tool down like a block, then right-click it:
 | Baking Dish | Pick the filled dish up with an empty hand and right-click the front of a lit stove with it. A bell rings after 25 seconds. Right-click the oven door to take it out: it burns after 50 |
 | Mixing Bowl, Juicer, Mortar and Pestle, Rolling Pin | Whisk, squeeze, grind or roll with an empty hand, 4 to 6 times |
 
+### Prepping food
+
+Vegetables, fruit, mushrooms, meat and fish have to be prepped before they go in a Skillet, Saucepan, Pot or Baking Dish.
+If something isn't ready, the pan says what to do with it.
+
+1. Lay it on the Cutting Board. Up to eight of the same go at once.
+2. If it has a skin, like a potato, a carrot or an onion, peel it with a **Vegetable Peeler** (two iron nuggets side by
+   side, with a stick under the left one). Corn only has to lose its husk.
+3. Cut it with a knife. Three strokes do, or one for each if there are more than three.
+4. Pick it up with an empty hand.
+
+Every food is cut the way that suits it: sliced carrots, diced potatoes, chicken strips, broccoli florets, minced garlic,
+fish fillets. You can see the pieces in the pan.
+
+Small things such as berries and peas go in as they are, and so does ground meat. A steak or a fillet that you fry by
+itself stays whole. The other tools, and burgers, take food either way.
+
+To cook whole food again, set `requirePrep = false` in `config/reikoscooking-common.toml` or in the mod's Config screen.
+
+### The stove
+
 The **Kitchen Stove** is made from a furnace with iron ingots on both sides and above, and one under each side. Fill
 it with any furnace fuel and right-click it with an empty hand to light it. Pans also cook over a lit campfire and
 over everything that Reiko's Farming's Griddle works on, but only the stove has an oven.
@@ -116,6 +137,16 @@ examples of the last three. A dish looks like this:
   "result": { "id": "minecraft:rabbit_stew" }
 }
 ```
+
+How a food is prepped is in the data map `data/reikoscooking/data_maps/item/prep.json`. Another data pack's file with that
+name adds to it. `peel` is `round`, `long`, `banana` or `cob`; `cut` is `slices`, `cubes`, `strips`, `wedges`, `halves`,
+`shreds`, `florets`, `mince`, `mushroom` or `fillet`; both can be left out, and so can the colours:
+
+```json
+{ "values": { "minecraft:carrot": { "peel": "long", "cut": "slices", "skin": "#D9701E", "flesh": "#F28C2C", "core": "#F9B65A" } } }
+```
+
+Recipes ask for the food itself, not for the prepped kind.
 
 Three item tags in `reikoscooking` shape the dishes that players make up: `seasonings` don't show up in their names,
 dishes of nothing but `sweets` are named like desserts, and `not_ingredients` can't be cooked with.

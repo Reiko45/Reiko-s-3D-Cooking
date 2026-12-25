@@ -20,6 +20,8 @@ import io.github.reiko45.reikoscooking.custom.DishKind;
 import io.github.reiko45.reikoscooking.custom.RecipeCardItem;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlock;
 import io.github.reiko45.reikoscooking.handtool.HandToolBlockEntity;
+import io.github.reiko45.reikoscooking.prep.PreppedFood;
+import io.github.reiko45.reikoscooking.prep.PreppedFoodItem;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlock;
 import io.github.reiko45.reikoscooking.simmer.SimmerBlockEntity;
 import io.github.reiko45.reikoscooking.skillet.SkilletBlock;
@@ -114,6 +116,7 @@ public final class ModRegistries {
     }
 
     public static final DeferredItem<Item> KITCHEN_KNIFE = ITEMS.registerSimpleItem("kitchen_knife", new Item.Properties().durability(250));
+    public static final DeferredItem<Item> PEELER = ITEMS.registerSimpleItem("peeler", new Item.Properties().durability(250));
     public static final DeferredItem<Item> SLICED_BUN = ITEMS.registerSimpleItem("sliced_bun", food(4, 0.6F));
     /** The patties that ground meats fry into. */
     public static final Map<Meat, DeferredItem<Item>> PATTIES = new EnumMap<>(Meat.class);
@@ -129,6 +132,13 @@ public final class ModRegistries {
 
     /** What anything left on the heat too long turns into. */
     public static final DeferredItem<Item> BURNT_FOOD = ITEMS.registerSimpleItem("burnt_food", food(1, 0.1F));
+
+    /** Every food that has been peeled or cut. */
+    public static final DeferredItem<PreppedFoodItem> PREPPED_FOOD = ITEMS.registerItem("prepped_food", PreppedFoodItem::new);
+
+    /** What a prepped food is, and what has been done to it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PreppedFood>> PREPPED = COMPONENTS.registerComponentType(
+            "prepped", builder -> builder.persistent(PreppedFood.CODEC).networkSynchronized(PreppedFood.STREAM_CODEC).cacheEncoding());
 
     /** The dishes that players make up. */
     public static final Map<DishKind, DeferredItem<CustomDishItem>> CUSTOM_DISHES = new EnumMap<>(DishKind.class);
@@ -166,9 +176,9 @@ public final class ModRegistries {
                 .title(Component.translatable("itemGroup.reikoscooking"))
                 .withTabsBefore(CreativeModeTabs.FOOD_AND_DRINKS)
                 .icon(() -> KITCHEN_STOVE_ITEM.get().getDefaultInstance())
-                // Players' own dishes are nothing without what's in them.
+                // Players' own dishes and prepped food are nothing without what they're made of.
                 .displayItems((parameters, output) -> ITEMS.getEntries().stream().map(DeferredHolder::get)
-                        .filter(item -> !(item instanceof CustomDishItem)).forEach(output::accept))
+                        .filter(item -> !(item instanceof CustomDishItem || item instanceof PreppedFoodItem)).forEach(output::accept))
                 .build());
     }
 
