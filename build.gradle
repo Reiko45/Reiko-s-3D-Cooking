@@ -1,0 +1,158 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+repositories {
+    // Pam's HarvestCraft 2.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    // Reiko's Farming, from its GitHub releases: the jar is too big to keep a copy of it here.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'ReikosFarmingReleases'
+                url = 'https://github.com/Reiko45/Reiko-s-farming-mod/releases/download'
+                patternLayout { artifact "${reikosfarming_release}/[module]-[revision].[ext]" }
+                metadataSources { artifact() }
+            }
+        }
+        filter {
+            includeGroup 'reikosfarming.release'
+        }
+    }
+    // The mods Reiko's Farming needs, from its libs/ folder at the same release.
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'ReikosFarmingLibs'
+                url = 'https://raw.githubusercontent.com/Reiko45/Reiko-s-farming-mod'
+                patternLayout { artifact "${reikosfarming_release}/libs/[module]-[revision].[ext]" }
+                metadataSources { artifact() }
+            }
+        }
+        filter {
+            includeGroup 'reikosfarming.libs'
+        }
+    }
+}
+
+base {
+    archivesName = mod_id
+}
+
+// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        // Runs every game test of this mod on a headless server, then exits.
+        // A non-zero exit code means a test failed.
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// Players never run the game tests, so their code is left out of the mod's jar.
+tasks.named('jar', Jar).configure {
+    exclude 'io/github/reiko45/reikoscooking/gametest/**'
+}
+
+// Mods that are loaded in the dev runs but that this mod's code doesn't use directly.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    implementation "reikosfarming.release:reikosfarming:${reikosfarming_version}@jar"
+    localRuntime "reikosfarming.libs:reikocars:${reikocars_version}@jar"
+    localRuntime "reikosfarming.libs:reikoeconomy:${reikoeconomy_version}@jar"
+    localRuntime "reikosfarming.libs:buildcraftreborn:${buildcraftreborn_version}@jar"
+
+    // HarvestCraft's dishes are reached through its recipes and the shared "c:" item tags, never its classes.
+    localRuntime "maven.modrinth:pams-harvestcraft-2-food-core:${hc2_foodcore_version}"
+    localRuntime "maven.modrinth:pams-harvestcraft-2-crops:${hc2_crops_version}"
+    localRuntime "maven.modrinth:pams-harvestcraft-2-trees:${hc2_trees_version}"
+    localRuntime "maven.modrinth:pams-harvestcraft-2-food-extended:${hc2_foodextended_version}"
+}
+
+// Fills in the ${...} placeholders of neoforge.mods.toml from gradle.properties.
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range    : minecraft_version_range,
+            neo_version_range          : neo_version_range,
+            loader_version_range       : loader_version_range,
+            mod_id                     : mod_id,
+            mod_name                   : mod_name,
+            mod_license                : mod_license,
+            mod_version                : mod_version,
+            mod_authors                : mod_authors,
+            mod_description            : mod_description,
+            reikosfarming_version_range: reikosfarming_version_range,
+            harvestcraft_version_range : harvestcraft_version_range
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "reikoscooking.configuration.title": "Reiko's 3D Cooking Settings",
+  "reikoscooking.configuration.section.reikoscooking.common.toml": "Cooking",
+  "reikoscooking.configuration.section.reikoscooking.common.toml.title": "Cooking",
+  "reikoscooking.configuration.craftingGridCooking": "Crafting-grid cooking",
+  "reikoscooking.configuration.craftingGridCooking.tooltip": "Let players make Pam's HarvestCraft 2 dishes in the crafting grid again. Reopen the world or run /reload after changing this."
+}
